@@ -31,6 +31,11 @@ public class AlchemistCauldronItem extends UpgradeItemBase<AlchemistCauldronWrap
         return ModItems.TANK_UPGRADE.get().getTankCapacity(storageWrapper);
     }
 
+    @Override
+    public int getInventoryColumnsTaken() {
+        return 2;
+    }
+
 }
 
 
