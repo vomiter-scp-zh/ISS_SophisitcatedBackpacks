@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "sophisticatedbackpacks:tank_upgrade"
+    },
+    {
+      "item": "irons_spellbooks:alchemist_cauldron"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "iss_soph_bp:alchemist_cauldron_upgrade"
+  }
+}

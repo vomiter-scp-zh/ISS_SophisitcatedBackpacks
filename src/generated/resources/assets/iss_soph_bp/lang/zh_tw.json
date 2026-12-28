@@ -1,0 +1,12 @@
+{
+  "gui.iss_soph_bp.alchemist_cauldron": "煉金坩堝",
+  "gui.iss_soph_bp.alchemist_cauldron.drain": "取液",
+  "gui.iss_soph_bp.alchemist_cauldron.drain_slot": "從坩堝裝取液體",
+  "gui.iss_soph_bp.alchemist_cauldron.fill": "注液",
+  "gui.iss_soph_bp.alchemist_cauldron.fill_slot": "往坩堝注入液體",
+  "gui.iss_soph_bp.alchemist_cauldron.reagent_slot": "釀造材料",
+  "gui.iss_soph_bp.alchemist_cauldron.reagents": "材料",
+  "gui.iss_soph_bp.alchemist_cauldron.tooltip": "煉金坩堝",
+  "item.iss_soph_bp.alchemist_cauldron_upgrade": "煉金坩堝升級",
+  "item.iss_soph_bp.alchemist_cauldron_upgrade.tooltip": "共用儲槽可存放最多四種液體，並自動處理煉金坩堝配方。"
+}

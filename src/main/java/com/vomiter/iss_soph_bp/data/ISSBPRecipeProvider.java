@@ -1,0 +1,28 @@
+package com.vomiter.iss_soph_bp.data;
+
+import com.vomiter.iss_soph_bp.registry.ISSBPItems;
+import io.redspace.ironsspellbooks.registries.ItemRegistry;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.PackOutput;
+import net.minecraft.data.recipes.RecipeCategory;
+import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems;
+
+import java.util.concurrent.CompletableFuture;
+
+public class ISSBPRecipeProvider extends RecipeProvider {
+    public ISSBPRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup) {
+        super(output, lookup);
+    }
+
+    @Override
+    protected void buildRecipes(RecipeOutput output) {
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ISSBPItems.ALCHEMIST_CAULDRON_UPGRADE.get())
+                .requires(ModItems.TANK_UPGRADE.get())
+                .requires(ItemRegistry.ALCHEMIST_CAULDRON_BLOCK_ITEM.get())
+                .unlockedBy("has_tank_upgrade", has(ModItems.TANK_UPGRADE.get()))
+                .save(output);
+    }
+}

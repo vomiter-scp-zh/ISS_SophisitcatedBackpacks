@@ -2,6 +2,8 @@ package com.vomiter.iss_soph_bp;
 
 import org.slf4j.Logger;
 
+import com.vomiter.iss_soph_bp.data.ISSBPDataGenerators;
+
 import com.vomiter.iss_soph_bp.registry.ISSBPDataComponents;
 import com.vomiter.iss_soph_bp.registry.ISSBPItems;
 import com.vomiter.iss_soph_bp.registry.ISSBPContainers;
@@ -22,6 +24,7 @@ public class ISSBackpacks {
         ISSBPDataComponents.COMPONENTS.register(modEventBus);
         ISSBPItems.ITEMS.register(modEventBus);
         modEventBus.addListener(this::commonSetup);
+        modEventBus.addListener(ISSBPDataGenerators::gatherData);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {

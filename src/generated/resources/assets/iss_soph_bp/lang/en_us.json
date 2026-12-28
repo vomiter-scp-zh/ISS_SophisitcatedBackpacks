@@ -1,0 +1,12 @@
+{
+  "gui.iss_soph_bp.alchemist_cauldron": "Alchemist Cauldron",
+  "gui.iss_soph_bp.alchemist_cauldron.drain": "Drain",
+  "gui.iss_soph_bp.alchemist_cauldron.drain_slot": "Fill from the cauldron",
+  "gui.iss_soph_bp.alchemist_cauldron.fill": "Fill",
+  "gui.iss_soph_bp.alchemist_cauldron.fill_slot": "Empty into the cauldron",
+  "gui.iss_soph_bp.alchemist_cauldron.reagent_slot": "Brewing reagent",
+  "gui.iss_soph_bp.alchemist_cauldron.reagents": "Reagents",
+  "gui.iss_soph_bp.alchemist_cauldron.tooltip": "Alchemist Cauldron",
+  "item.iss_soph_bp.alchemist_cauldron_upgrade": "Alchemist Cauldron Upgrade",
+  "item.iss_soph_bp.alchemist_cauldron_upgrade.tooltip": "Stores up to four fluid types in a shared tank and processes Alchemist Cauldron recipes."
+}
