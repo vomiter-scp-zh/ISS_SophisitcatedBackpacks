@@ -3,15 +3,23 @@ package com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.StorageScreenBase;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.UpgradeInventoryControlBase;
-import net.p3pp3rf1y.sophisticatedcore.client.gui.utils.GuiHelper;
-import net.p3pp3rf1y.sophisticatedcore.client.gui.utils.Position;
+import net.p3pp3rf1y.sophisticatedcore.client.gui.utils.*;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.tank.TankInventoryControl;
+import net.p3pp3rf1y.sophisticatedcore.util.FluidTooltipHelper;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.IntStream;
 
 public class AlchemistCauldronInventoryControl extends UpgradeInventoryControlBase {
 
@@ -19,6 +27,10 @@ public class AlchemistCauldronInventoryControl extends UpgradeInventoryControlBa
     private final Position pos;
     private final int height;
     private final StorageScreenBase<?> screen;
+    private static final int TANK_WIDTH = 18;
+    private static final int INNER_WIDTH = 16;
+    private static final int SEGMENT_HEIGHT = 18;
+
 
     public AlchemistCauldronInventoryControl(
             int upgradeSlot,
@@ -35,9 +47,38 @@ public class AlchemistCauldronInventoryControl extends UpgradeInventoryControlBa
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         //draw empty
-        TankInventoryControl.renderTank(guiGraphics, pos.x(), pos.y(), height, FluidStack.EMPTY, container.getTankCapacity());
+        renderBackground(guiGraphics);
         renderFluid(guiGraphics);
+        renderGlassOverlay(guiGraphics);
     }
+
+    public void renderTooltip(StorageScreenBase<?> screen, GuiGraphics guiGraphics, int mouseX, int mouseY) {
+
+        int screenX = screen.getGuiLeft() + this.pos.x() + 10;
+        int screenY = screen.getGuiTop() + this.pos.y() + 1;
+        if (mouseX >= screenX && mouseX < screenX + 16 && mouseY >= screenY && mouseY < screenY + this.height - 2) {
+            List<Component> tooltip = new ArrayList();
+            boolean allEmpty = true;
+            int total = 0;
+            for (FluidStack fluidContent : container.getFluidContents()) {
+                if (!fluidContent.isEmpty()) {
+                    tooltip.addFirst(MutableComponent.create(fluidContent.getHoverName().getContents())
+                            .append(" ")
+                            .append(fluidContent.getAmount() + "mB")
+                    );
+                    allEmpty = false;
+                    total += fluidContent.getAmount();
+                }
+            }
+            tooltip.add(
+                    MutableComponent.create(Component.literal("Total: ").getContents())
+                            .append(FluidTooltipHelper.getContentsTooltip(new FluidStack(Fluids.WATER, total), container.getTankCapacity()))
+            );
+            guiGraphics.renderTooltip(screen.getMinecraft().font, tooltip, Optional.empty(), mouseX, mouseY);
+        }
+
+    }
+
 
     private void renderFluid(GuiGraphics guiGraphics) {
         int capacity = container.getTankCapacity();
@@ -49,8 +90,6 @@ public class AlchemistCauldronInventoryControl extends UpgradeInventoryControlBa
 
         guiGraphics.pose().pushPose();
         try {
-            guiGraphics.pose().translate(0, 0, 101);
-
             for (FluidStack fluid : container.getFluidContents()) {
                 if (fluid.isEmpty()) continue;
 
@@ -67,7 +106,7 @@ public class AlchemistCauldronInventoryControl extends UpgradeInventoryControlBa
                 if (segmentHeight > 0) {
                     renderFluid(
                             guiGraphics,
-                            pos.x() + 1,
+                            pos.x() + 1 + 9,
                             pos.y() + height - 1 - nextHeight,
                             segmentHeight,
                             fluid
@@ -88,6 +127,81 @@ public class AlchemistCauldronInventoryControl extends UpgradeInventoryControlBa
         ResourceLocation texture = renderProperties.getStillTexture(contents);
         TextureAtlasSprite still = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(texture);
         GuiHelper.renderTiledFluidTextureAtlas(guiGraphics, still, renderProperties.getTintColor(contents), x, y, height);
+    }
+
+    private static final TextureBlitData OVERLAY = new TextureBlitData(
+            GuiHelper.GUI_CONTROLS,
+            Dimension.SQUARE_256,
+            new UV(47, 30),
+            new Dimension(INNER_WIDTH, SEGMENT_HEIGHT)
+    );
+    private void renderGlassOverlay(GuiGraphics graphics) {
+        graphics.pose().pushPose();
+        graphics.pose().translate(0.0F, 0.0F, 100.0F);
+
+        for (int offset = 0; offset < height; offset += SEGMENT_HEIGHT) {
+            int segmentHeight = Math.min(
+                    SEGMENT_HEIGHT,
+                    height - offset
+            );
+
+            GuiHelper.blit(
+                    graphics,
+                    pos.x() + 9 + 1,
+                    pos.y() + offset,
+                    OVERLAY,
+                    INNER_WIDTH,
+                    segmentHeight
+            );
+        }
+
+        graphics.pose().popPose();
+    }
+
+
+    private void renderBackground(GuiGraphics graphics) {
+        int left = pos.x() + 9;
+        int top = pos.y();
+        int endHeight = Math.min(SEGMENT_HEIGHT, height / 2);
+
+        GuiHelper.blit(
+                graphics,
+                left,
+                top,
+                GuiHelper.BAR_BACKGROUND_TOP,
+                TANK_WIDTH,
+                endHeight
+        );
+
+        int middleEnd = height - endHeight;
+
+        for (int offset = endHeight;
+             offset < middleEnd;
+             offset += SEGMENT_HEIGHT) {
+
+            int segmentHeight = Math.min(
+                    SEGMENT_HEIGHT,
+                    middleEnd - offset
+            );
+
+            GuiHelper.blit(
+                    graphics,
+                    left,
+                    top + offset,
+                    GuiHelper.BAR_BACKGROUND_MIDDLE,
+                    TANK_WIDTH,
+                    segmentHeight
+            );
+        }
+
+        GuiHelper.blit(
+                graphics,
+                left,
+                top + height - endHeight,
+                GuiHelper.BAR_BACKGROUND_BOTTOM,
+                TANK_WIDTH,
+                endHeight
+        );
     }
 
 }

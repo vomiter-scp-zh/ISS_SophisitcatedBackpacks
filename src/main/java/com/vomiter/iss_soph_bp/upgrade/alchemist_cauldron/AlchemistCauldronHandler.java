@@ -200,71 +200,28 @@ public class AlchemistCauldronHandler {
         for (int slot = 0; slot < inputs.length; slot++) {
             var item = inputs[slot];
             if (item.isEmpty() || !ItemStack.matches(item, alchemistCauldronWrapper.getInventory().getStackInSlot(slot))) continue;
-            var next = alchemistCauldronWrapper.getFluidContents().clone();
+            var tankSnapshot = alchemistCauldronWrapper.getFluidContents().clone();
             ItemStack byproduct = ItemStack.EMPTY;
             boolean processed = false;
 
             if (item.is(ItemRegistry.SCROLL.get())) {
-                for (int i = 0; i < next.length; i++) {
-                    var water = next[i];
-                    if (!water.is(Tags.Fluids.WATER) || water.getAmount() < 250) continue;
-                    processed = true;
-                    if (level.random.nextFloat() < ServerConfigs.SCROLL_RECYCLE_CHANCE.get()) {
-                        next[i] = water.copyWithAmount(water.getAmount() - 250);
-                        var ink = new FluidStack(AlchemistCauldronTile.getInkFromScroll(item).fluid(), 250);
-                        if (fillTanks(alchemistCauldronWrapper, next, ink).getAmount() != 250) processed = false;
-                    }
-                    break;
-                }
+                processed = processScroll(alchemistCauldronWrapper, level, tankSnapshot, item);
             }
             if (!processed) {
-                for (int i = 0; i < alchemistCauldronWrapper.getFluidContents().length; i++) {
-                    var fluid = alchemistCauldronWrapper.getFluidContents()[i];
-                    if (fluid.isEmpty()) continue;
-                    var input = new BrewAlchemistCauldronRecipe.Input(fluid, item.copyWithCount(1));
-                    var match = level.getRecipeManager().getRecipeFor(
-                            RecipeRegistry.ALCHEMIST_CAULDRON_BREW_TYPE.get(), input, level);
-                    if (match.isEmpty()) continue;
-                    var recipe = match.get().value();
-                    if (fluid.getAmount() < recipe.fluidIn().getAmount()) continue;
-                    next = alchemistCauldronWrapper.getFluidContents().clone();
-                    next[i] = fluid.copyWithAmount(fluid.getAmount() - recipe.fluidIn().getAmount());
-                    boolean fits = true;
-                    for (var result : recipe.results()) {
-                        if (fillTanks(alchemistCauldronWrapper, next, result).getAmount() != result.getAmount()) {
-                            fits = false;
-                            break;
-                        }
-                    }
-                    if (!fits) break;
-                    byproduct = recipe.byproduct().orElse(ItemStack.EMPTY).copy();
-                    processed = true;
-                    break;
+                ItemStack[] byproduct0 = new ItemStack[1];
+                processed = processBrewing(alchemistCauldronWrapper, level, tankSnapshot, item, byproduct0);
+                if (byproduct0[0] != null){
+                    byproduct = byproduct0[0];
                 }
             }
             if (!processed && ServerConfigs.ALLOW_CAULDRON_BREWING.get()
                     && server.potionBrewing().isIngredient(item)) {
-                next = alchemistCauldronWrapper.getFluidContents().clone();
-                var results = new FluidStack[next.length];
-                for (int i = 0; i < next.length; i++) {
-                    var base = PotionFluid.from(alchemistCauldronWrapper.getFluidContents()[i]);
-                    if (base.isEmpty() || !(server.potionBrewing().hasPotionMix(base, item)
-                            || server.potionBrewing().hasContainerMix(base, item))) continue;
-                    var result = PotionFluid.from(server.potionBrewing().mix(item, base));
-                    if (result.isEmpty()) continue;
-                    results[i] = result.copyWithAmount(alchemistCauldronWrapper.getFluidContents()[i].getAmount());
-                    next[i] = FluidStack.EMPTY;
-                    processed = true;
-                }
-                for (var result : results) {
-                    if (result != null && fillTanks(alchemistCauldronWrapper, next, result).getAmount() != result.getAmount()) {
-                        processed = false;
-                        break;
-                    }
-                }
+                tankSnapshot = alchemistCauldronWrapper.getFluidContents().clone();
+                processed = processVanillaBrewing(alchemistCauldronWrapper, server, tankSnapshot, item);
             }
             if (!processed) continue;
-            System.arraycopy(next, 0, alchemistCauldronWrapper.getFluidContents(), 0, next.length);
+
+            System.arraycopy(tankSnapshot, 0, alchemistCauldronWrapper.getFluidContents(), 0, tankSnapshot.length);
             alchemistCauldronWrapper.saveTanks(alchemistCauldronWrapper.getFluidContents());
             alchemistCauldronWrapper.getInventory().extractItem(slot, 1, false);
             // Only reagent slots receive brewing byproducts.
@@ -273,5 +230,80 @@ public class AlchemistCauldronHandler {
             }
             if (!byproduct.isEmpty()) alchemistCauldronWrapper.outputItems.add(byproduct.copy());
         }
+    }
+
+    private static boolean processVanillaBrewing(AlchemistCauldronWrapper alchemistCauldronWrapper, ServerLevel server, FluidStack[] tankSnapshot, ItemStack item) {
+        boolean processed = false;
+        var results = new FluidStack[tankSnapshot.length];
+        for (int i = 0; i < tankSnapshot.length; i++) {
+            var base = PotionFluid.from(alchemistCauldronWrapper.getFluidContents()[i]);
+            if (base.isEmpty() || !(server.potionBrewing().hasPotionMix(base, item)
+                    || server.potionBrewing().hasContainerMix(base, item))) continue;
+            var result = PotionFluid.from(server.potionBrewing().mix(item, base));
+            if (result.isEmpty()) continue;
+            results[i] = result.copyWithAmount(alchemistCauldronWrapper.getFluidContents()[i].getAmount());
+            tankSnapshot[i] = FluidStack.EMPTY;
+            processed = true;
+        }
+        for (var result : results) {
+            if (result != null && fillTanks(alchemistCauldronWrapper, tankSnapshot, result).getAmount() != result.getAmount()) {
+                processed = false;
+                break;
+            }
+        }
+        return processed;
+    }
+
+    private static boolean processBrewing(AlchemistCauldronWrapper alchemistCauldronWrapper, Level level, FluidStack[] tankSnapshot, ItemStack item, ItemStack[]byproduct) {
+        var tankSnapShotForBrewing = tankSnapshot.clone();
+        boolean processed = false;
+        for (int i = 0; i < tankSnapShotForBrewing.length; i++) {
+            var fluid = alchemistCauldronWrapper.getFluidContents()[i];
+            if (fluid.isEmpty()) continue;
+            var input = new BrewAlchemistCauldronRecipe.Input(fluid, item.copyWithCount(1));
+            var match = level.getRecipeManager().getRecipeFor(
+                    RecipeRegistry.ALCHEMIST_CAULDRON_BREW_TYPE.get(), input, level);
+            if (match.isEmpty()) continue;
+            var recipe = match.get().value();
+            if (fluid.getAmount() < recipe.fluidIn().getAmount()) continue;
+            tankSnapShotForBrewing = tankSnapshot.clone();
+            tankSnapShotForBrewing[i] = fluid.copyWithAmount(fluid.getAmount() - recipe.fluidIn().getAmount());
+            boolean fits = true;
+            for (var result : recipe.results()) {
+                if (fillTanks(alchemistCauldronWrapper, tankSnapShotForBrewing, result).getAmount() != result.getAmount()) {
+                    fits = false;
+                    break;
+                }
+            }
+            if (!fits) break;
+            byproduct[0] = recipe.byproduct().orElse(ItemStack.EMPTY).copy();
+            processed = true;
+            break;
+        }
+        if (processed){
+            System.arraycopy(tankSnapShotForBrewing, 0, tankSnapshot, 0, tankSnapshot.length);
+        }
+
+        return processed;
+    }
+
+    private static boolean processScroll(AlchemistCauldronWrapper alchemistCauldronWrapper, Level level, FluidStack[] tankSnapshot, ItemStack item) {
+        boolean processed = false;
+        var tankSnaShotForScroll = tankSnapshot.clone();
+        for (int i = 0; i < tankSnaShotForScroll.length; i++) {
+            var water = tankSnaShotForScroll[i];
+            if (!water.is(Tags.Fluids.WATER) || water.getAmount() < 250) continue;
+            processed = true;
+            if (level.random.nextFloat() < ServerConfigs.SCROLL_RECYCLE_CHANCE.get()) {
+                tankSnaShotForScroll[i] = water.copyWithAmount(water.getAmount() - 250);
+                var ink = new FluidStack(AlchemistCauldronTile.getInkFromScroll(item).fluid(), 250);
+                if (fillTanks(alchemistCauldronWrapper, tankSnaShotForScroll, ink).getAmount() != 250) processed = false;
+            }
+            break;
+        }
+        if (processed){
+            System.arraycopy(tankSnaShotForScroll, 0, tankSnapshot, 0, tankSnapshot.length);
+        }
+        return processed;
     }
 }

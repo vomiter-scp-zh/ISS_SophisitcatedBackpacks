@@ -25,10 +25,10 @@ public class AlchemistCauldronContainer extends UpgradeContainerBase<AlchemistCa
                         "gui.iss_soph_bp.alchemist_cauldron.reagent_slot", "Brewing reagent");
             } else if (slot == 4) {
                 tooltip = Component.translatableWithFallback(
-                        "gui.iss_soph_bp.alchemist_cauldron.fill_slot", "Container to empty into the cauldron");
+                        "gui.iss_soph_bp.alchemist_cauldron.fill_slot", "empty into the cauldron");
             } else {
                 tooltip = Component.translatableWithFallback(
-                        "gui.iss_soph_bp.alchemist_cauldron.drain_slot", "Container to fill from the cauldron");
+                        "gui.iss_soph_bp.alchemist_cauldron.drain_slot", "fill from the cauldron");
             }
             slots.add(new CauldronSlot(inventory, slot, tooltip));
         }
