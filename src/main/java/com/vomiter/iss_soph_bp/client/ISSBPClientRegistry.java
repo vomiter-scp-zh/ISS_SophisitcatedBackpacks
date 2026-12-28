@@ -1,0 +1,31 @@
+package com.vomiter.iss_soph_bp.client;
+
+import com.vomiter.iss_soph_bp.ISSBackpacks;
+import com.vomiter.iss_soph_bp.registry.ISSBPContainers;
+import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.AlchemistCauldronContainer;
+import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.AlchemistCauldronTab;
+import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.AlchemistCauldronWrapper;
+import net.minecraft.network.chat.Component;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.p3pp3rf1y.sophisticatedcore.client.gui.UpgradeGuiManager;
+
+@EventBusSubscriber(modid = ISSBackpacks.MODID, value = Dist.CLIENT)
+public final class ISSBPClientRegistry {
+    private ISSBPClientRegistry() {
+    }
+
+    @SubscribeEvent
+    public static void clientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> UpgradeGuiManager.<AlchemistCauldronWrapper, AlchemistCauldronContainer, AlchemistCauldronTab>registerTab(
+                ISSBPContainers.ALCHEMIST_CAULDRON,
+                (container, position, screen) -> new AlchemistCauldronTab(
+                        container, position, screen,
+                        Component.translatableWithFallback(
+                                "gui.iss_soph_bp.alchemist_cauldron", "Alchemist Cauldron"),
+                        Component.translatableWithFallback(
+                                "gui.iss_soph_bp.alchemist_cauldron.tooltip", "Alchemist Cauldron"))));
+    }
+}

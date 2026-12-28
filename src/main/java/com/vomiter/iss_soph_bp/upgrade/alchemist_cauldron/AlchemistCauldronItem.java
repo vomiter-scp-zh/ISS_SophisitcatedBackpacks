@@ -10,14 +10,16 @@ import net.p3pp3rf1y.sophisticatedcore.upgrades.tank.TankUpgradeConfig;
 import java.util.List;
 
 public class AlchemistCauldronItem extends UpgradeItemBase<AlchemistCauldronWrapper> {
+    public static final UpgradeType<AlchemistCauldronWrapper> TYPE =
+            new UpgradeType<>(AlchemistCauldronWrapper::new);
 
-    protected AlchemistCauldronItem(IUpgradeCountLimitConfig upgradeTypeLimitConfig, TankUpgradeConfig tankUpgradeConfig) {
+    public AlchemistCauldronItem(IUpgradeCountLimitConfig upgradeTypeLimitConfig, TankUpgradeConfig tankUpgradeConfig) {
         super(upgradeTypeLimitConfig);
     }
 
     @Override
-    public UpgradeType getType() {
-        return null;
+    public UpgradeType<AlchemistCauldronWrapper> getType() {
+        return TYPE;
     }
 
     @Override

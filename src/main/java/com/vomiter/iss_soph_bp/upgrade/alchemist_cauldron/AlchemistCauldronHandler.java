@@ -1,0 +1,277 @@
+package com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron;
+
+import io.redspace.ironsspellbooks.block.alchemist_cauldron.AlchemistCauldronTile;
+import io.redspace.ironsspellbooks.config.ServerConfigs;
+import io.redspace.ironsspellbooks.fluids.PotionFluid;
+import io.redspace.ironsspellbooks.recipe_types.alchemist_cauldron.BrewAlchemistCauldronRecipe;
+import io.redspace.ironsspellbooks.recipe_types.alchemist_cauldron.EmptyAlchemistCauldronRecipe;
+import io.redspace.ironsspellbooks.recipe_types.alchemist_cauldron.FillAlchemistCauldronRecipe;
+import io.redspace.ironsspellbooks.registries.ItemRegistry;
+import io.redspace.ironsspellbooks.registries.RecipeRegistry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.p3pp3rf1y.sophisticatedcore.api.IStorageWrapper;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.Optional;
+
+public class AlchemistCauldronHandler {
+    static void handleItemOutput(ArrayList<ItemStack> outputItems, IStorageWrapper storageWrapper, @Nullable Entity entity, Level level, BlockPos pos) {
+        if (level.isClientSide) return;
+        var iterator = outputItems.iterator();
+        while (iterator.hasNext()) {
+            var item = iterator.next();
+            if (item.isEmpty()) {
+                iterator.remove();
+                continue;
+            }
+            var remainder = ItemHandlerHelper.insertItemStacked(storageWrapper.getInventoryHandler(), item, false);
+            if (remainder.isEmpty()) {
+                iterator.remove();
+                continue;
+            }
+            // Retain only the remainder if the world refuses to spawn the drop.
+            item.setCount(remainder.getCount());
+            if (level.addFreshEntity(new ItemEntity(level,
+                    pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, remainder.copy()))) {
+                iterator.remove();
+            }
+        }
+    }
+
+    static void drainInventoryToFillWrapper(AlchemistCauldronWrapper alchemistCauldronWrapper, @Nullable Entity entity, Level level) {
+        var stack = alchemistCauldronWrapper.getInventory().getStackInSlot(alchemistCauldronWrapper.FLUID_INPUT);
+        if (stack.isEmpty()) return;
+        var drained = drainItemWithCauldronRecipe(alchemistCauldronWrapper, stack, level);
+        if (drained == stack) drained = drainItemWithFluidCapability(alchemistCauldronWrapper, stack);
+        if (drained == stack) return;
+
+        if (stack.getCount() == 1) {
+            alchemistCauldronWrapper.getInventory().setStackInSlot(alchemistCauldronWrapper.FLUID_INPUT, drained);
+        } else {
+            alchemistCauldronWrapper.getInventory().setStackInSlot(alchemistCauldronWrapper.FLUID_INPUT, stack.copyWithCount(stack.getCount() - 1));
+            if (!drained.isEmpty()) alchemistCauldronWrapper.outputItems.add(drained.copy());
+        }
+    }
+
+    static ItemStack drainItemWithCauldronRecipe(AlchemistCauldronWrapper alchemistCauldronWrapper, ItemStack stack, Level level){
+        RecipeManager recipeManager = level.getRecipeManager();
+        SingleRecipeInput fillRecipeInput = new SingleRecipeInput(stack.copyWithCount(1));
+        Optional<FillAlchemistCauldronRecipe> fillRecipe = recipeManager.getRecipeFor(RecipeRegistry.ALCHEMIST_CAULDRON_FILL_TYPE.get(), fillRecipeInput, level).map(RecipeHolder::value);
+        if (fillRecipe.isEmpty() && stack.has(DataComponents.POTION_CONTENTS)) {
+            FluidStack fluid;
+            if (stack.get(DataComponents.POTION_CONTENTS).is(Potions.WATER)) {
+                fluid = new FluidStack(Fluids.WATER, 250);
+            } else {
+                fluid = PotionFluid.from(stack);
+            }
+            fillRecipe = Optional.of(new FillAlchemistCauldronRecipe(Ingredient.of(stack), new ItemStack(Items.GLASS_BOTTLE), fluid, true, BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.BOTTLE_EMPTY)));
+        }
+        if (fillRecipe.isPresent()) {
+            FillAlchemistCauldronRecipe recipe = fillRecipe.get();
+            int amountThatCanFit = fillWrapper(alchemistCauldronWrapper, recipe.result(), true).getAmount();
+            if ((!recipe.mustFitAll() || amountThatCanFit == recipe.result().getAmount()) && amountThatCanFit != 0) {
+                fillWrapper(alchemistCauldronWrapper, recipe.result(), false);
+                return recipe.assemble(fillRecipeInput, level.registryAccess());
+            }
+        }
+        return stack;
+    }
+
+    static ItemStack drainItemWithFluidCapability(AlchemistCauldronWrapper alchemistCauldronWrapper, ItemStack stack) {
+        var handler = stack.copyWithCount(1)
+                .getCapability(Capabilities.FluidHandler.ITEM);
+        if (handler == null) return stack;
+
+        var available = handler.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.SIMULATE);
+        var accepted = fillWrapper(alchemistCauldronWrapper, available, true);
+        if (accepted.isEmpty()) return stack;
+
+        var drained = handler.drain(accepted, IFluidHandler.FluidAction.EXECUTE);
+        if (drained.isEmpty()) return stack;
+
+        fillWrapper(alchemistCauldronWrapper, drained, false);
+        return handler.getContainer();
+    }
+
+    static FluidStack fillWrapper(AlchemistCauldronWrapper alchemistCauldronWrapper, FluidStack resource, boolean simulate) {
+        var contents = alchemistCauldronWrapper.getFluidContents().clone();
+        var filled = fillTanks(alchemistCauldronWrapper, contents, resource);
+        if (!simulate && !filled.isEmpty()) {
+            System.arraycopy(contents, 0, alchemistCauldronWrapper.getFluidContents(), 0, contents.length);
+            alchemistCauldronWrapper.saveTanks(alchemistCauldronWrapper.getFluidContents());
+        }
+        return filled;
+    }
+
+    private static FluidStack fillTanks(AlchemistCauldronWrapper alchemistCauldronWrapper, FluidStack[] contents, FluidStack resource) {
+        if (resource.isEmpty()) return FluidStack.EMPTY;
+
+        int remainingCapacity = alchemistCauldronWrapper.getCapacity(alchemistCauldronWrapper.getStorageWrapper());
+        int emptySlot = -1;
+        int matchingSlot = -1;
+
+        for (int i = 0; i < contents.length; i++) {
+            var content = contents[i];
+            remainingCapacity -= content.getAmount();
+            if (content.isEmpty()) {
+                if (emptySlot == -1) emptySlot = i;
+            } else if (FluidStack.isSameFluidSameComponents(content, resource)) {
+                matchingSlot = i;
+            }
+        }
+
+        int slot = matchingSlot != -1 ? matchingSlot : emptySlot;
+        if (slot == -1 || remainingCapacity <= 0) return FluidStack.EMPTY;
+
+        int amount = Math.min(remainingCapacity, resource.getAmount());
+        contents[slot] = resource.copyWithAmount(contents[slot].getAmount() + amount);
+        return resource.copyWithAmount(amount);
+    }
+
+    static ItemStack drainWrapperToFillItem(AlchemistCauldronWrapper alchemistCauldronWrapper, ItemStack stack, IStorageWrapper storageWrapper, Level level) {
+        for (int i = 0; i < alchemistCauldronWrapper.getFluidContents().length; i++) {
+            var fluid = alchemistCauldronWrapper.getFluidContents()[i];
+            if (fluid.isEmpty()) continue;
+            var input = new EmptyAlchemistCauldronRecipe.Input(stack.copyWithCount(1), fluid);
+            var match = level.getRecipeManager().getRecipeFor(
+                    RecipeRegistry.ALCHEMIST_CAULDRON_EMPTY_TYPE.get(), input, level);
+            int amount;
+            ItemStack filled;
+            if (match.isPresent()) {
+                var recipe = match.get().value();
+                amount = recipe.fluid().getAmount();
+                filled = recipe.assemble(input, level.registryAccess());
+            } else if (stack.is(Items.GLASS_BOTTLE)) {
+                filled = PotionFluid.from(fluid);
+                if (filled.isEmpty()) continue;
+                amount = 250;
+            } else {
+                var handler = stack.copyWithCount(1).getCapability(Capabilities.FluidHandler.ITEM);
+                if (handler == null) continue;
+                amount = handler.fill(fluid.copy(), IFluidHandler.FluidAction.EXECUTE);
+                filled = handler.getContainer();
+            }
+            if (amount <= 0 || amount > fluid.getAmount()) return stack;
+            alchemistCauldronWrapper.getFluidContents()[i] = fluid.copyWithAmount(fluid.getAmount() - amount);
+            alchemistCauldronWrapper.saveTanks(alchemistCauldronWrapper.getFluidContents());
+            return filled;
+        }
+        return stack;
+    }
+
+    static void drainWrapperToFillInventory(AlchemistCauldronWrapper alchemistCauldronWrapper, Level level) {
+        var stack = alchemistCauldronWrapper.getInventory().getStackInSlot(alchemistCauldronWrapper.FLUID_OUTPUT);
+        if (stack.isEmpty()) return;
+        var filled = drainWrapperToFillItem(alchemistCauldronWrapper, stack, alchemistCauldronWrapper.getStorageWrapper(), level);
+        if (filled == stack) return;
+        if (stack.getCount() == 1) {
+            alchemistCauldronWrapper.getInventory().setStackInSlot(alchemistCauldronWrapper.FLUID_OUTPUT, filled);
+        } else {
+            alchemistCauldronWrapper.getInventory().setStackInSlot(alchemistCauldronWrapper.FLUID_OUTPUT, stack.copyWithCount(stack.getCount() - 1));
+            if (!filled.isEmpty()) alchemistCauldronWrapper.outputItems.add(filled.copy());
+        }
+    }
+
+    static void tryProcessAlchemistCauldronRecipe(AlchemistCauldronWrapper alchemistCauldronWrapper, Level level) {
+        if (!(level instanceof ServerLevel server)) return;
+        ItemStack[] inputs = new ItemStack[alchemistCauldronWrapper.FLUID_INPUT];
+        for (int slot = 0; slot < inputs.length; slot++) inputs[slot] = alchemistCauldronWrapper.getInventory().getStackInSlot(slot).copy();
+        for (int slot = 0; slot < inputs.length; slot++) {
+            var item = inputs[slot];
+            if (item.isEmpty() || !ItemStack.matches(item, alchemistCauldronWrapper.getInventory().getStackInSlot(slot))) continue;
+            var next = alchemistCauldronWrapper.getFluidContents().clone();
+            ItemStack byproduct = ItemStack.EMPTY;
+            boolean processed = false;
+
+            if (item.is(ItemRegistry.SCROLL.get())) {
+                for (int i = 0; i < next.length; i++) {
+                    var water = next[i];
+                    if (!water.is(Tags.Fluids.WATER) || water.getAmount() < 250) continue;
+                    processed = true;
+                    if (level.random.nextFloat() < ServerConfigs.SCROLL_RECYCLE_CHANCE.get()) {
+                        next[i] = water.copyWithAmount(water.getAmount() - 250);
+                        var ink = new FluidStack(AlchemistCauldronTile.getInkFromScroll(item).fluid(), 250);
+                        if (fillTanks(alchemistCauldronWrapper, next, ink).getAmount() != 250) processed = false;
+                    }
+                    break;
+                }
+            }
+            if (!processed) {
+                for (int i = 0; i < alchemistCauldronWrapper.getFluidContents().length; i++) {
+                    var fluid = alchemistCauldronWrapper.getFluidContents()[i];
+                    if (fluid.isEmpty()) continue;
+                    var input = new BrewAlchemistCauldronRecipe.Input(fluid, item.copyWithCount(1));
+                    var match = level.getRecipeManager().getRecipeFor(
+                            RecipeRegistry.ALCHEMIST_CAULDRON_BREW_TYPE.get(), input, level);
+                    if (match.isEmpty()) continue;
+                    var recipe = match.get().value();
+                    if (fluid.getAmount() < recipe.fluidIn().getAmount()) continue;
+                    next = alchemistCauldronWrapper.getFluidContents().clone();
+                    next[i] = fluid.copyWithAmount(fluid.getAmount() - recipe.fluidIn().getAmount());
+                    boolean fits = true;
+                    for (var result : recipe.results()) {
+                        if (fillTanks(alchemistCauldronWrapper, next, result).getAmount() != result.getAmount()) {
+                            fits = false;
+                            break;
+                        }
+                    }
+                    if (!fits) break;
+                    byproduct = recipe.byproduct().orElse(ItemStack.EMPTY).copy();
+                    processed = true;
+                    break;
+                }
+            }
+            if (!processed && ServerConfigs.ALLOW_CAULDRON_BREWING.get()
+                    && server.potionBrewing().isIngredient(item)) {
+                next = alchemistCauldronWrapper.getFluidContents().clone();
+                var results = new FluidStack[next.length];
+                for (int i = 0; i < next.length; i++) {
+                    var base = PotionFluid.from(alchemistCauldronWrapper.getFluidContents()[i]);
+                    if (base.isEmpty() || !(server.potionBrewing().hasPotionMix(base, item)
+                            || server.potionBrewing().hasContainerMix(base, item))) continue;
+                    var result = PotionFluid.from(server.potionBrewing().mix(item, base));
+                    if (result.isEmpty()) continue;
+                    results[i] = result.copyWithAmount(alchemistCauldronWrapper.getFluidContents()[i].getAmount());
+                    next[i] = FluidStack.EMPTY;
+                    processed = true;
+                }
+                for (var result : results) {
+                    if (result != null && fillTanks(alchemistCauldronWrapper, next, result).getAmount() != result.getAmount()) {
+                        processed = false;
+                        break;
+                    }
+                }
+            }
+            if (!processed) continue;
+            System.arraycopy(next, 0, alchemistCauldronWrapper.getFluidContents(), 0, next.length);
+            alchemistCauldronWrapper.saveTanks(alchemistCauldronWrapper.getFluidContents());
+            alchemistCauldronWrapper.getInventory().extractItem(slot, 1, false);
+            // Only reagent slots receive brewing byproducts.
+            for (int i = 0; i < alchemistCauldronWrapper.FLUID_INPUT && !byproduct.isEmpty(); i++) {
+                byproduct = alchemistCauldronWrapper.getInventory().insertItem(i, byproduct, false);
+            }
+            if (!byproduct.isEmpty()) alchemistCauldronWrapper.outputItems.add(byproduct.copy());
+        }
+    }
+}

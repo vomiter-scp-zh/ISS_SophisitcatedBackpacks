@@ -2,6 +2,11 @@ package com.vomiter.iss_soph_bp;
 
 import org.slf4j.Logger;
 
+import com.vomiter.iss_soph_bp.registry.ISSBPDataComponents;
+import com.vomiter.iss_soph_bp.registry.ISSBPItems;
+import com.vomiter.iss_soph_bp.registry.ISSBPContainers;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+
 import com.mojang.logging.LogUtils;
 
 import net.neoforged.bus.api.IEventBus;
@@ -14,5 +19,12 @@ public class ISSBackpacks {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public ISSBackpacks(IEventBus modEventBus, ModContainer modContainer) {
+        ISSBPDataComponents.COMPONENTS.register(modEventBus);
+        ISSBPItems.ITEMS.register(modEventBus);
+        modEventBus.addListener(this::commonSetup);
+    }
+
+    private void commonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(ISSBPContainers::registerContainer);
     }
 }
