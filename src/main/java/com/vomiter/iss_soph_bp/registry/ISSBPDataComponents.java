@@ -1,0 +1,23 @@
+package com.vomiter.iss_soph_bp.registry;
+
+import com.vomiter.iss_soph_bp.ISSBackpacks;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.neoforged.neoforge.fluids.SimpleFluidContent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.List;
+
+public class ISSBPDataComponents {
+    public static final DeferredRegister.DataComponents COMPONENTS =
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, ISSBackpacks.MODID);
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<SimpleFluidContent>>> ALCHEMIST_TANKS =
+            COMPONENTS.registerComponentType("alchemist_cauldron_fluids", builder -> builder
+                    .persistent(SimpleFluidContent.CODEC.listOf())
+                    .networkSynchronized(SimpleFluidContent.STREAM_CODEC.apply(ByteBufCodecs.list(4))));
+
+
+}
