@@ -12,21 +12,24 @@ import net.neoforged.neoforge.items.ComponentItemHandler;
 import net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems;
 import net.p3pp3rf1y.sophisticatedcore.api.IStorageWrapper;
 import net.p3pp3rf1y.sophisticatedcore.init.ModCoreDataComponents;
+import net.p3pp3rf1y.sophisticatedcore.upgrades.IRenderedTankUpgrade;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.ITickableUpgrade;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeWrapperBase;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.function.Consumer;
 
-public class AlchemistCauldronWrapper extends UpgradeWrapperBase<AlchemistCauldronWrapper, AlchemistCauldronItem> implements ITickableUpgrade {
+public class AlchemistCauldronWrapper extends UpgradeWrapperBase<AlchemistCauldronWrapper, AlchemistCauldronItem> implements ITickableUpgrade, IRenderedTankUpgrade {
     private final FluidStack[] fluidContents = new FluidStack[4];
     private final AlchemistCauldronItemHandler inventory;
     final ArrayList<ItemStack> outputItems = new ArrayList<>();
     private long nextBrewTime;
     final int FLUID_INPUT = 4;
     final int FLUID_OUTPUT = 5;
+    private Consumer<TankRenderInfo> updateTankRenderInfoCallback;
     //0-3 brewing agent
     //4: fluid input
     //5:fluid output
@@ -79,6 +82,7 @@ public class AlchemistCauldronWrapper extends UpgradeWrapperBase<AlchemistCauldr
     protected void saveTanks(FluidStack[] fluidContents) {
         upgrade.set(ISSBPDataComponents.ALCHEMIST_TANKS.get(), Arrays.stream(fluidContents).map(SimpleFluidContent::copyOf).toList());
         save();
+        forceUpdateTankRenderInfo();
     }
 
     protected void saveInventory() {
@@ -88,6 +92,26 @@ public class AlchemistCauldronWrapper extends UpgradeWrapperBase<AlchemistCauldr
 
     public AlchemistCauldronItemHandler getInventory() {
         return inventory;
+    }
+
+    @Override
+    public void setTankRenderInfoUpdateCallback(@NotNull Consumer<TankRenderInfo> callback) {
+        this.updateTankRenderInfoCallback = callback;
+    }
+
+    @Override
+    public void forceUpdateTankRenderInfo() {
+        IRenderedTankUpgrade.TankRenderInfo renderInfo = new IRenderedTankUpgrade.TankRenderInfo();
+        /*
+        if (!this.contents.isEmpty()) {
+            renderInfo.setFluid(this.contents);
+            renderInfo.setFillRatio((float)Math.round((float)this.contents.getAmount() / (float)this.getTankCapacity() * 10.0F) / 10.0F);
+        }
+
+         */
+
+        this.updateTankRenderInfoCallback.accept(renderInfo);
+
     }
 
 

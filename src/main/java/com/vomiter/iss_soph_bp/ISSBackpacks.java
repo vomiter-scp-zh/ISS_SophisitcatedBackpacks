@@ -1,19 +1,15 @@
 package com.vomiter.iss_soph_bp;
 
-import org.slf4j.Logger;
-
+import com.mojang.logging.LogUtils;
 import com.vomiter.iss_soph_bp.data.ISSBPDataGenerators;
-
+import com.vomiter.iss_soph_bp.registry.ISSBPContainers;
 import com.vomiter.iss_soph_bp.registry.ISSBPDataComponents;
 import com.vomiter.iss_soph_bp.registry.ISSBPItems;
-import com.vomiter.iss_soph_bp.registry.ISSBPContainers;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-
-import com.mojang.logging.LogUtils;
-
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import org.slf4j.Logger;
 
 @Mod(ISSBackpacks.MODID)
 public class ISSBackpacks {

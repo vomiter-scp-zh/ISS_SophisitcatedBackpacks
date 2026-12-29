@@ -2,7 +2,12 @@
   "required": true,
   "package": "com.vomiter.iss_soph_bp.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
+  "mixins": [
+    "TankRenderInfoMixin"
+  ],
+  "client": [
+    "BackpackBakedModelMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   },

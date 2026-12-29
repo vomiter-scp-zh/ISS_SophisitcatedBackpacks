@@ -17,6 +17,7 @@ public final class ISSBPClientRegistry {
 
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(AlchemistCauldronRenderHelper::initiate);
         event.enqueueWork(() ->
         {
             UpgradeGuiManager.<AlchemistCauldronWrapper, AlchemistCauldronContainer, AlchemistCauldronTab>registerTab(
