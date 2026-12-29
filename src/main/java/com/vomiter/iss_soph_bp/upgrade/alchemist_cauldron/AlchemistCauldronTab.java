@@ -1,9 +1,11 @@
 package com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron;
 
+import com.vomiter.iss_soph_bp.ISSBackpacks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.StorageScreenBase;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.UpgradeSettingsTab;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.utils.Dimension;
@@ -15,6 +17,13 @@ import java.util.ArrayList;
 import java.util.Optional;
 
 public class AlchemistCauldronTab extends UpgradeSettingsTab<AlchemistCauldronContainer> {
+    private static final ResourceLocation BUBBLE_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(ISSBackpacks.MODID, "textures/gui/cauldron_bubble.png");
+    private static final int BUBBLE_WIDTH = 18;
+    private static final int BUBBLE_HEIGHT = 48;
+    private static final int BUBBLE_X = 60;
+    private static final int BUBBLE_Y = 38;
+
     private static final int[][] SLOT_POSITIONS = {
             {8, 38}, {26, 38}, {8, 56}, {26, 56}, {4, 90}, {30, 90}
     };
@@ -51,9 +60,21 @@ public class AlchemistCauldronTab extends UpgradeSettingsTab<AlchemistCauldronCo
         drawLabel(guiGraphics, minecraft, "fill", "Fill", 4, 76);
         drawLabel(guiGraphics, minecraft, "drain", "Drain", 30, 76);
 
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(x + 4, y + 142, 0);
-        guiGraphics.pose().popPose();
+        renderBrewProgress(guiGraphics);
+    }
+
+    private void renderBrewProgress(GuiGraphics graphics) {
+        int left = x + BUBBLE_X;
+        int top = y + BUBBLE_Y;
+        graphics.blit(BUBBLE_TEXTURE, left, top, 0, 0,
+                BUBBLE_WIDTH, BUBBLE_HEIGHT, BUBBLE_WIDTH * 2, BUBBLE_HEIGHT);
+
+        int filledHeight = (int) (getContainer().getBrewProgress() * BUBBLE_HEIGHT);
+        if (filledHeight > 0) {
+            int offset = BUBBLE_HEIGHT - filledHeight;
+            graphics.blit(BUBBLE_TEXTURE, left, top + offset, BUBBLE_WIDTH, offset,
+                    BUBBLE_WIDTH, filledHeight, BUBBLE_WIDTH * 2, BUBBLE_HEIGHT);
+        }
     }
 
     private void drawLabel(GuiGraphics graphics, Minecraft minecraft, String key, String fallback, int offsetX, int offsetY) {

@@ -45,6 +45,10 @@ public class AlchemistCauldronContainer extends UpgradeContainerBase<AlchemistCa
         return result;
     }
 
+    public float getBrewProgress() {
+        return upgradeWrapper.getBrewProgress();
+    }
+
     public int getTankCapacity() {
         return upgradeWrapper.getCapacity(upgradeWrapper.getStorageWrapper());
     }

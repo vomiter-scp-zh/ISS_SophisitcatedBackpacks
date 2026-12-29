@@ -1,5 +1,6 @@
 package com.vomiter.iss_soph_bp.registry;
 
+import com.mojang.serialization.Codec;
 import com.vomiter.iss_soph_bp.ISSBackpacks;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -19,5 +20,9 @@ public class ISSBPDataComponents {
                     .persistent(SimpleFluidContent.CODEC.listOf())
                     .networkSynchronized(SimpleFluidContent.STREAM_CODEC.apply(ByteBufCodecs.list(4))));
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> ALCHEMIST_COOK_TIME =
+            COMPONENTS.registerComponentType("alchemist_cauldron_cook_time", builder -> builder
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
 
 }

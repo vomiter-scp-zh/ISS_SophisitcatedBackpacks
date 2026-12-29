@@ -3,6 +3,7 @@ package com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron;
 import io.redspace.ironsspellbooks.block.alchemist_cauldron.AlchemistCauldronTile;
 import io.redspace.ironsspellbooks.config.ServerConfigs;
 import io.redspace.ironsspellbooks.fluids.PotionFluid;
+import io.redspace.ironsspellbooks.particle.CauldronParticleOptions;
 import io.redspace.ironsspellbooks.recipe_types.alchemist_cauldron.BrewAlchemistCauldronRecipe;
 import io.redspace.ironsspellbooks.recipe_types.alchemist_cauldron.EmptyAlchemistCauldronRecipe;
 import io.redspace.ironsspellbooks.recipe_types.alchemist_cauldron.FillAlchemistCauldronRecipe;
@@ -193,8 +194,9 @@ public class AlchemistCauldronHandler {
         }
     }
 
-    static void tryProcessAlchemistCauldronRecipe(AlchemistCauldronWrapper alchemistCauldronWrapper, Level level) {
-        if (!(level instanceof ServerLevel server)) return;
+    static boolean tryProcessAlchemistCauldronRecipe(AlchemistCauldronWrapper alchemistCauldronWrapper, Level level, boolean simulate) {
+        if (!(level instanceof ServerLevel server)) return false;
+        boolean anyProcessed = false;
         ItemStack[] inputs = new ItemStack[alchemistCauldronWrapper.FLUID_INPUT];
         for (int slot = 0; slot < inputs.length; slot++) inputs[slot] = alchemistCauldronWrapper.getInventory().getStackInSlot(slot).copy();
         for (int slot = 0; slot < inputs.length; slot++) {
@@ -205,7 +207,7 @@ public class AlchemistCauldronHandler {
             boolean processed = false;
 
             if (item.is(ItemRegistry.SCROLL.get())) {
-                processed = processScroll(alchemistCauldronWrapper, level, tankSnapshot, item);
+                processed = processScroll(alchemistCauldronWrapper, level, tankSnapshot, item, simulate);
             }
             if (!processed) {
                 ItemStack[] byproduct0 = new ItemStack[1];
@@ -220,6 +222,8 @@ public class AlchemistCauldronHandler {
                 processed = processVanillaBrewing(alchemistCauldronWrapper, server, tankSnapshot, item);
             }
             if (!processed) continue;
+            if (simulate) return true;
+            anyProcessed = true;
 
             System.arraycopy(tankSnapshot, 0, alchemistCauldronWrapper.getFluidContents(), 0, tankSnapshot.length);
             alchemistCauldronWrapper.saveTanks(alchemistCauldronWrapper.getFluidContents());
@@ -230,6 +234,7 @@ public class AlchemistCauldronHandler {
             }
             if (!byproduct.isEmpty()) alchemistCauldronWrapper.outputItems.add(byproduct.copy());
         }
+        return anyProcessed;
     }
 
     private static boolean processVanillaBrewing(AlchemistCauldronWrapper alchemistCauldronWrapper, ServerLevel server, FluidStack[] tankSnapshot, ItemStack item) {
@@ -287,14 +292,17 @@ public class AlchemistCauldronHandler {
         return processed;
     }
 
-    private static boolean processScroll(AlchemistCauldronWrapper alchemistCauldronWrapper, Level level, FluidStack[] tankSnapshot, ItemStack item) {
+    private static boolean processScroll(AlchemistCauldronWrapper alchemistCauldronWrapper, Level level, FluidStack[] tankSnapshot, ItemStack item, boolean simulate) {
         boolean processed = false;
         var tankSnaShotForScroll = tankSnapshot.clone();
         for (int i = 0; i < tankSnaShotForScroll.length; i++) {
             var water = tankSnaShotForScroll[i];
             if (!water.is(Tags.Fluids.WATER) || water.getAmount() < 250) continue;
             processed = true;
-            if (level.random.nextFloat() < ServerConfigs.SCROLL_RECYCLE_CHANCE.get()) {
+            double recycleChance = ServerConfigs.SCROLL_RECYCLE_CHANCE.get();
+            // A failed recycle still consumes the scroll; simulation must not roll the random outcome.
+            if (simulate && recycleChance < 1) return true;
+            if (simulate || level.random.nextFloat() < recycleChance) {
                 tankSnaShotForScroll[i] = water.copyWithAmount(water.getAmount() - 250);
                 var ink = new FluidStack(AlchemistCauldronTile.getInkFromScroll(item).fluid(), 250);
                 if (fillTanks(alchemistCauldronWrapper, tankSnaShotForScroll, ink).getAmount() != 250) processed = false;

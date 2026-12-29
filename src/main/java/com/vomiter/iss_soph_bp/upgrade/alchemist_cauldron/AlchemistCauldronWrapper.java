@@ -1,8 +1,12 @@
 package com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron;
 
 import com.vomiter.iss_soph_bp.registry.ISSBPDataComponents;
+import io.redspace.ironsspellbooks.particle.CauldronParticleOptions;
+import io.redspace.ironsspellbooks.registries.ParticleRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleType;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -26,7 +30,9 @@ public class AlchemistCauldronWrapper extends UpgradeWrapperBase<AlchemistCauldr
     private final FluidStack[] fluidContents = new FluidStack[4];
     private final AlchemistCauldronItemHandler inventory;
     final ArrayList<ItemStack> outputItems = new ArrayList<>();
-    private long nextBrewTime;
+    private static final int COOK_DURATION = 100;
+    private boolean recipeCheckPending = true;
+    private boolean hasRecipe;
     final int FLUID_INPUT = 4;
     final int FLUID_OUTPUT = 5;
     private Consumer<TankRenderInfo> updateTankRenderInfoCallback;
@@ -61,18 +67,55 @@ public class AlchemistCauldronWrapper extends UpgradeWrapperBase<AlchemistCauldr
     }
 
     @Override
+    public void clientTick(@Nullable Entity entity, @NotNull Level level, @NotNull BlockPos pos) {
+        ITickableUpgrade.super.clientTick(entity, level, pos);
+        level.addParticle(
+                new CauldronParticleOptions(ParticleRegistry.TINTED_BUBBLE_POP_PARTICLE.get(), pos),
+                false,
+                (float)pos.getX() + Mth.randomBetween(level.random, 0.2F, 0.8F),
+                (double)((float)pos.getY()) + 0.01,
+                (float)pos.getZ() + Mth.randomBetween(level.random, 0.2F, 0.8F),
+                0.0F, 0.0F, 0.0F);
+    }
+
+    @Override
     public void tick(@Nullable Entity entity, Level level, BlockPos pos) {
         if (!(level instanceof ServerLevel) || !isEnabled()) return;
         AlchemistCauldronHandler.handleItemOutput(outputItems, storageWrapper, entity, level, pos);
-        if (isInCooldown(level)) return;
-        setCooldown(level, 10);
-        AlchemistCauldronHandler.drainInventoryToFillWrapper(this, entity, level);
-        if (level.getGameTime() >= nextBrewTime) {
-            nextBrewTime = level.getGameTime() + 100;
-            AlchemistCauldronHandler.tryProcessAlchemistCauldronRecipe(this, level);
+        boolean transferFluids = !isInCooldown(level);
+        if (transferFluids) {
+            setCooldown(level, 10);
+            AlchemistCauldronHandler.drainInventoryToFillWrapper(this, entity, level);
         }
-        AlchemistCauldronHandler.drainWrapperToFillInventory(this, level);
-        AlchemistCauldronHandler.handleItemOutput(outputItems, storageWrapper, entity, level, pos);
+
+        updateCookTime(level);
+
+        if (transferFluids) {
+            AlchemistCauldronHandler.drainWrapperToFillInventory(this, level);
+            AlchemistCauldronHandler.handleItemOutput(outputItems, storageWrapper, entity, level, pos);
+        }
+    }
+
+    private void updateCookTime(Level level) {
+        if (recipeCheckPending) {
+            hasRecipe = AlchemistCauldronHandler.tryProcessAlchemistCauldronRecipe(this, level, true);
+            recipeCheckPending = false;
+        }
+
+        int cookTime = upgrade.getOrDefault(ISSBPDataComponents.ALCHEMIST_COOK_TIME.get(), 0);
+        int nextCookTime = hasRecipe ? cookTime + 1 : Math.max(0, cookTime - 1);
+        if (nextCookTime >= COOK_DURATION) {
+            AlchemistCauldronHandler.tryProcessAlchemistCauldronRecipe(this, level, false);
+            nextCookTime = 0;
+        }
+        if (nextCookTime != cookTime) {
+            upgrade.set(ISSBPDataComponents.ALCHEMIST_COOK_TIME.get(), nextCookTime);
+            save();
+        }
+    }
+
+    float getBrewProgress() {
+        return upgrade.getOrDefault(ISSBPDataComponents.ALCHEMIST_COOK_TIME.get(), 0) / (float) COOK_DURATION;
     }
 
     int getCapacity(IStorageWrapper storageWrapper){
@@ -80,6 +123,7 @@ public class AlchemistCauldronWrapper extends UpgradeWrapperBase<AlchemistCauldr
     }
 
     protected void saveTanks(FluidStack[] fluidContents) {
+        recipeCheckPending = true;
         upgrade.set(ISSBPDataComponents.ALCHEMIST_TANKS.get(), Arrays.stream(fluidContents).map(SimpleFluidContent::copyOf).toList());
         save();
         forceUpdateTankRenderInfo();
