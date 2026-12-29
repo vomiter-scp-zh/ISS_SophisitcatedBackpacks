@@ -38,7 +38,7 @@ public class AlchemistCauldronRenderHelper {
                 current = QuadTransformers.applying(transform)
                         .process(current);
             }
-            previousY = getMinMaxY(current);
+            if (!current.isEmpty()) previousY = getMinMaxY(current);
             ret.addAll(current);
         }
         return ret;

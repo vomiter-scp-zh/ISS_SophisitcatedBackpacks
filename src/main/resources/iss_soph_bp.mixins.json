@@ -7,7 +7,11 @@
     "TankRenderInfoMixin"
   ],
   "client": [
-    "BackpackBakedModelMixin"
+    "BackpackBakedModelMixin",
+    "BackpackBlockMixin",
+    "BackpackLayerRendererMixin",
+    "CauldronParticleOptionsMixin",
+    "TintedBubblePopParticleProviderMixin"
   ],
   "injectors": {
     "defaultRequire": 1

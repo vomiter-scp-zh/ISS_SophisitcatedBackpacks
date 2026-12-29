@@ -1,12 +1,8 @@
 package com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron;
 
 import com.vomiter.iss_soph_bp.registry.ISSBPDataComponents;
-import io.redspace.ironsspellbooks.particle.CauldronParticleOptions;
-import io.redspace.ironsspellbooks.registries.ParticleRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleType;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -64,18 +60,6 @@ public class AlchemistCauldronWrapper extends UpgradeWrapperBase<AlchemistCauldr
 
     public FluidStack[] getFluidContents(){
         return fluidContents;
-    }
-
-    @Override
-    public void clientTick(@Nullable Entity entity, @NotNull Level level, @NotNull BlockPos pos) {
-        ITickableUpgrade.super.clientTick(entity, level, pos);
-        level.addParticle(
-                new CauldronParticleOptions(ParticleRegistry.TINTED_BUBBLE_POP_PARTICLE.get(), pos),
-                false,
-                (float)pos.getX() + Mth.randomBetween(level.random, 0.2F, 0.8F),
-                (double)((float)pos.getY()) + 0.01,
-                (float)pos.getZ() + Mth.randomBetween(level.random, 0.2F, 0.8F),
-                0.0F, 0.0F, 0.0F);
     }
 
     @Override
