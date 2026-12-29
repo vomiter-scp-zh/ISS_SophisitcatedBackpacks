@@ -44,8 +44,12 @@ public abstract class BackpackBakedModelMixin {
 
     @Inject(method = "getQuads", at = @At("RETURN"), cancellable = true)
     private void iss$getQuads(BlockState state, Direction side, RandomSource rand, ModelData extraData, RenderType renderType, CallbackInfoReturnable<List<BakedQuad>> cir){
+        if (renderType != null && !renderType.equals(RenderType.TRANSLUCENT)) return;
+
         var self = (BackpackDynamicModel.BackpackBakedModel)(Object)this;
         ArrayList<BakedQuad> extra = new ArrayList<>();
+
+        //can't get rightTankRenderInfo/leftTankRenderInfo in TankModelMixin
         if (rightTankRenderInfo instanceof AlchemistCauldronRenderInfo cauldronRenderInfo){
             extra.addAll(AlchemistCauldronRenderHelper.getFluidsFromModel(self, "RIGHT_TANK_FLUID", cauldronRenderInfo));
         }

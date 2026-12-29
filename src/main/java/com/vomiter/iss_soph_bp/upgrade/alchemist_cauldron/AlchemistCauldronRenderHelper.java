@@ -27,9 +27,8 @@ public class AlchemistCauldronRenderHelper {
         MinMaxY currentY = null;
         var ret = new ArrayList<BakedQuad>();
         for (AlchemistCauldronRenderInfo.FluidStackInfo fluidInfo : renderInfo.fluidInfos) {
-            previousY = currentY;
             var current = getSingleFluidFromModel(model, fluidKey, fluidInfo.fluidStack(), fluidInfo.ratio());
-            currentY = getMaxY(current);
+            currentY = getMinMaxY(current);
             if (previousY != null){
                 float offsetY = previousY.max - currentY.min;
                 var transform = new Transformation(
@@ -39,6 +38,7 @@ public class AlchemistCauldronRenderHelper {
                 current = QuadTransformers.applying(transform)
                         .process(current);
             }
+            previousY = getMinMaxY(current);
             ret.addAll(current);
         }
         return ret;
@@ -105,7 +105,7 @@ public class AlchemistCauldronRenderHelper {
     }
 
     record MinMaxY(float min, float max){}
-    static MinMaxY getMaxY(List<BakedQuad> quads) {
+    static MinMaxY getMinMaxY(List<BakedQuad> quads) {
         float maxY = -Float.MAX_VALUE;
         float minY = Float.MAX_VALUE;
         for (BakedQuad quad : quads) {

@@ -13,6 +13,8 @@ public class RenderInfoMixin {
     private boolean iss$isDifferent(IRenderedTankUpgrade.TankRenderInfo existingInfo, IRenderedTankUpgrade.TankRenderInfo newInfo, Operation<Boolean> original){
         if (existingInfo instanceof AlchemistCauldronRenderInfo cauldronRenderInfo){
             return cauldronRenderInfo.isDifferentRenderInfo(newInfo);
+        } else if (newInfo instanceof AlchemistCauldronRenderInfo){
+            return true;
         }
         return original.call(existingInfo, newInfo);
     }
