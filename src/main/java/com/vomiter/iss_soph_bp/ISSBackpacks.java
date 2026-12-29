@@ -26,4 +26,21 @@ public class ISSBackpacks {
     private void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(ISSBPContainers::registerContainer);
     }
+
+    /*
+     * TODO:
+     *  Alchemist Pump, directly interact with AC upgrade, basically advanced pump
+     *   extra feature: draw from/put into the tank upgrade of the same backpack
+     *  Advanced Pump, use cauldron empty recipe to support fluid filters
+     *  Normal Pump do not work with AC upgrade
+     *
+     * TODO:
+     *  Scroll Recycling, tab with buttons, mode selection -> {All recycle, No recycle, Recycle Based On School Type, Recycle Based On Rarity, Custom}, Custom filter logic button -> new menu
+     *   -> {Filter by School Type, Filter by Rarity, Filter by Spell}
+     *   new menu having buttons of different school types,
+     *   opening a menu having different buttons for different spell
+     *   -> menu having buttons for different rarity and each can be toggled to be X/V
+     *
+     *
+     */
 }
