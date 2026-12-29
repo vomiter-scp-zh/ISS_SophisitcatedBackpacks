@@ -13,6 +13,7 @@ import net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems;
 import net.p3pp3rf1y.sophisticatedcore.api.IStorageWrapper;
 import net.p3pp3rf1y.sophisticatedcore.init.ModCoreDataComponents;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.IRenderedTankUpgrade;
+import net.p3pp3rf1y.sophisticatedcore.upgrades.IStackableContentsUpgrade;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.ITickableUpgrade;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeWrapperBase;
 import org.jetbrains.annotations.NotNull;
@@ -22,7 +23,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.function.Consumer;
 
-public class AlchemistCauldronWrapper extends UpgradeWrapperBase<AlchemistCauldronWrapper, AlchemistCauldronItem> implements ITickableUpgrade, IRenderedTankUpgrade {
+public class AlchemistCauldronWrapper extends UpgradeWrapperBase<AlchemistCauldronWrapper, AlchemistCauldronItem> implements ITickableUpgrade, IRenderedTankUpgrade, IStackableContentsUpgrade {
     private final FluidStack[] fluidContents = new FluidStack[4];
     private final AlchemistCauldronItemHandler inventory;
     final ArrayList<ItemStack> outputItems = new ArrayList<>();
@@ -104,6 +105,12 @@ public class AlchemistCauldronWrapper extends UpgradeWrapperBase<AlchemistCauldr
 
     int getCapacity(IStorageWrapper storageWrapper){
         return ModItems.TANK_UPGRADE.get().getTankCapacity(storageWrapper);
+    }
+
+    @Override
+    public int getMinimumMultiplierRequired() {
+        long fluidAmount = Arrays.stream(fluidContents).mapToLong(FluidStack::getAmount).sum();
+        return upgradeItem.getMinimumMultiplierRequired(storageWrapper, fluidAmount);
     }
 
     protected void saveTanks(FluidStack[] fluidContents) {
