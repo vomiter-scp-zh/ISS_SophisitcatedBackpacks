@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.AlchemistCauldronRenderInfo;
 import net.minecraft.nbt.CompoundTag;
+import net.p3pp3rf1y.sophisticatedcore.renderdata.RenderInfo;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.IRenderedTankUpgrade;
 import org.spongepowered.asm.mixin.Mixin;
 

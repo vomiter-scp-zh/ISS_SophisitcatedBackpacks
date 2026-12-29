@@ -3,6 +3,7 @@
   "package": "com.vomiter.iss_soph_bp.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "RenderInfoMixin",
     "TankRenderInfoMixin"
   ],
   "client": [

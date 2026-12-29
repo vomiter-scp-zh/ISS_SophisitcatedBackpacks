@@ -63,7 +63,7 @@ public class AlchemistCauldronContainer extends UpgradeContainerBase<AlchemistCa
         }
 
         @Override
-        public Component getEmptyTooltip() {
+        public @NotNull Component getEmptyTooltip() {
             return emptyTooltip;
         }
 

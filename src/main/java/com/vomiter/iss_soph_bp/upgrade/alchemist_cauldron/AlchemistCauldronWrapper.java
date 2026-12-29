@@ -101,19 +101,9 @@ public class AlchemistCauldronWrapper extends UpgradeWrapperBase<AlchemistCauldr
 
     @Override
     public void forceUpdateTankRenderInfo() {
-        IRenderedTankUpgrade.TankRenderInfo renderInfo = new IRenderedTankUpgrade.TankRenderInfo();
-        /*
-        if (!this.contents.isEmpty()) {
-            renderInfo.setFluid(this.contents);
-            renderInfo.setFillRatio((float)Math.round((float)this.contents.getAmount() / (float)this.getTankCapacity() * 10.0F) / 10.0F);
-        }
-
-         */
-
+        IRenderedTankUpgrade.TankRenderInfo renderInfo = new AlchemistCauldronRenderInfo(fluidContents, getCapacity(storageWrapper));
         this.updateTankRenderInfoCallback.accept(renderInfo);
-
     }
-
 
     public class AlchemistCauldronItemHandler extends ComponentItemHandler {
         public AlchemistCauldronItemHandler(ItemStack upgrade) {

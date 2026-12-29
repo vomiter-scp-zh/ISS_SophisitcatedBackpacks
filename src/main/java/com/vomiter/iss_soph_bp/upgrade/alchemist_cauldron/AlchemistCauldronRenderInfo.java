@@ -15,12 +15,29 @@ import java.util.Optional;
 //to be used in net.p3pp3rf1y.sophisticatedbackpacks.client.render.BackpackDynamicModel.BackpackBakedModel.getQuads
 public class AlchemistCauldronRenderInfo extends IRenderedTankUpgrade.TankRenderInfo {
     public static final String ALCHEMIST_CAULDRON = "alchemistCauldron";
+
+
     public record FluidStackInfo(FluidStack fluidStack, float ratio){}
     public final FluidStackInfo[] fluidInfos;
     public AlchemistCauldronRenderInfo(FluidStackInfo[] fluidInfos){
         super();
         this.fluidInfos = fluidInfos;
     }
+
+    public AlchemistCauldronRenderInfo(FluidStack[] fluidContents, int capacity) {
+        super();
+        fluidInfos = new FluidStackInfo[4];
+        for (int i = 0; i < fluidContents.length; i++) {
+            fluidInfos[i] = new FluidStackInfo(fluidContents[i].copy(), fluidContents[i].getAmount() / (float)capacity);
+        }
+    }
+
+    //mixin to RenderInfo#isDifferent...
+    public boolean isDifferentRenderInfo(IRenderedTankUpgrade.TankRenderInfo another){
+        //todo:
+        return true;
+    }
+
 
     @Override
     public @NotNull CompoundTag serialize() {
