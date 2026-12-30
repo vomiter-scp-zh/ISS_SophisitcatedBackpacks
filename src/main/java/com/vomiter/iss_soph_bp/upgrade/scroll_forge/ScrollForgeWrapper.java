@@ -64,6 +64,9 @@ public class ScrollForgeWrapper extends UpgradeWrapperBase<ScrollForgeWrapper, S
     }
 
     public ItemStack createScroll(AbstractSpell spell){
+        if (spell.allowCrafting()){
+            return ItemStack.EMPTY;
+        }
         if (!spell.isEnabled()){
             var erroredScroll = ISSHelper.createScroll(new SpellData(spell, spell.getMinLevel()));
             erroredScroll.set(ISSBPDataComponents.SCROLL_FORGE_ERROR, ScrollForgeContainer.ErrorState.DISABLED.name());
@@ -80,6 +83,7 @@ public class ScrollForgeWrapper extends UpgradeWrapperBase<ScrollForgeWrapper, S
     public void setSelected(AbstractSpell selected) {
         this.selected = selected;
         upgrade.set(ISSBPDataComponents.SCROLL_FORGE_SELECT, selected.getSpellResource());
+        save();
     }
 
     public ScrollForgeInventory getIngredientInventory() {

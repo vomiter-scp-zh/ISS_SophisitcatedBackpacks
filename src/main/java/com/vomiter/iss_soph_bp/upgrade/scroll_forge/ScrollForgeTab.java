@@ -1,10 +1,10 @@
 package com.vomiter.iss_soph_bp.upgrade.scroll_forge;
 
 import com.vomiter.iss_soph_bp.ISSHelper;
-import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.StorageScreenBase;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.UpgradeSettingsTab;
@@ -16,6 +16,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntConsumer;
 
 public class ScrollForgeTab extends UpgradeSettingsTab<ScrollForgeContainer> {
 
@@ -79,7 +80,7 @@ public class ScrollForgeTab extends UpgradeSettingsTab<ScrollForgeContainer> {
             results.add(new LargeResultSelector.ResultEntry(i, getContainer().getUpgradeWrapper().createScroll(spell, minecraft.player), false));
         }
         this.screen.setModalOverlay(
-                new LargeResultSelector(
+                new ScrollSelector(
                         this.screen,
                         results,
                         selected,
@@ -113,5 +114,11 @@ public class ScrollForgeTab extends UpgradeSettingsTab<ScrollForgeContainer> {
             GuiHelper.renderSlotsBackground(guiGraphics, x + slot[0] - 1, y + slot[1] - 1, 1, 1);
         }
         this.browseButton.render(guiGraphics, mouseX, mouseY, 0.0F);
+    }
+
+    public class ScrollSelector extends LargeResultSelector {
+        public ScrollSelector(StorageScreenBase<?> screen, List<ResultEntry> results, int selectedResultIndex, IntConsumer onSelect, SoundEvent selectSound) {
+            super(screen, results, selectedResultIndex, onSelect, selectSound);
+        }
     }
 }

@@ -13,6 +13,10 @@ public class ISSHelper {
         return !(spell instanceof NoneSpell) && spell.isEnabled();
     }
 
+    public static boolean isCraftableSpellForServer(AbstractSpell spell){
+        return isAvailableSpellForServer(spell) && spell.allowCrafting();
+    }
+
     public static ItemStack createScroll(SpellData spellData) {
         if (spellData == SpellData.EMPTY) {
             return ItemStack.EMPTY;

@@ -3,9 +3,11 @@ package com.vomiter.iss_soph_bp.mixin.client;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.vomiter.iss_soph_bp.ISSHelper;
 import com.vomiter.iss_soph_bp.registry.ISSBPDataComponents;
 import com.vomiter.iss_soph_bp.upgrade.scroll_forge.ScrollForgeContainer;
+import com.vomiter.iss_soph_bp.upgrade.scroll_forge.ScrollForgeTab;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.ISpellContainer;
 import io.redspace.ironsspellbooks.api.spells.SpellData;
@@ -25,8 +27,11 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.ArrayList;
+import java.util.List;
 
 @Mixin(value = LargeResultSelector.class, remap = false)
 public abstract class LargeResultSelectorMixin {
@@ -37,7 +42,7 @@ public abstract class LargeResultSelectorMixin {
 
     @WrapMethod(method = "renderTooltip(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/item/ItemStack;II)V")
     private void iss$renderSpellTooltips(GuiGraphics guiGraphics, ItemStack itemStack, int mouseX, int mouseY, Operation<Void> original){
-        if (itemStack.is(ItemRegistry.SCROLL.get())){
+        if (itemStack.is(ItemRegistry.SCROLL.get()) && (Object)this instanceof ScrollForgeTab.ScrollSelector){
             var spell = ISSHelper.getScrollSpell(itemStack).getSpell();
             var name = spell.getDisplayName(Minecraft.getInstance().player);
             ArrayList<FormattedCharSequence> tooltip = new ArrayList<>();
@@ -65,7 +70,7 @@ public abstract class LargeResultSelectorMixin {
     private void issbp$renderSpellIcon(
             GuiGraphics guiGraphics, Minecraft minecraft, ItemStack stack, int xPosition, int yPosition, boolean renderOverlay, String countText, Operation<Void> original
     ) {
-        if (stack.is(ItemRegistry.SCROLL.get())) {
+        if (stack.is(ItemRegistry.SCROLL.get())&& (Object)this instanceof ScrollForgeTab.ScrollSelector) {
             if (stack.has(ISSBPDataComponents.SCROLL_FORGE_ERROR)){
                 guiGraphics.blit(
                         SpellRegistry.none().getSpellIconResource(),
@@ -88,5 +93,23 @@ public abstract class LargeResultSelectorMixin {
         }
         original.call(guiGraphics, minecraft, stack, xPosition, yPosition,
                 renderOverlay, countText);
+    }
+
+    @Shadow @Final
+    private List<LargeResultSelector.ResultEntry> filteredResults;
+
+    @Shadow
+    @Final
+    private int selectedResultIndex;
+
+    @Inject(method = "mouseClicked", at = @At(value = "INVOKE", target = "Ljava/util/function/IntConsumer;accept(I)V"), cancellable = true)
+    private void issbp$preventInvalidSelection(
+            double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir, @Local(name = "resultIndex") int resultIndex) {
+        if ((Object)this instanceof ScrollForgeTab.ScrollSelector) return;
+
+        ItemStack stack = filteredResults.get(resultIndex).stack();
+        if (stack.has(ISSBPDataComponents.SCROLL_FORGE_ERROR)) {
+            cir.setReturnValue(true);
+        }
     }
 }

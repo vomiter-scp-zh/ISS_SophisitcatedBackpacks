@@ -45,7 +45,7 @@ public class ScrollForgeContainer extends UpgradeContainerBase<ScrollForgeWrappe
                 }
                 var spellData = ISSHelper.getScrollSpell(getItem());
                 var spell = spellData.getSpell();
-                if (!ISSHelper.isAvailableSpellForServer(spell) || !spell.canBeCraftedBy(player)){
+                if (!ISSHelper.isCraftableSpellForServer(spell) || !spell.canBeCraftedBy(player)){
                     set(ItemStack.EMPTY);
                     return false;
                 }
@@ -86,7 +86,7 @@ public class ScrollForgeContainer extends UpgradeContainerBase<ScrollForgeWrappe
     public void handlePacket(CompoundTag tag) {
         if (tag.contains("selectedSpell")) {
             var spell = SpellRegistry.getSpell(tag.getString("selectedSpell"));
-            if (!ISSHelper.isAvailableSpellForServer(spell) || !spell.canBeCraftedBy(player)){
+            if (!ISSHelper.isCraftableSpellForServer(spell) || !spell.canBeCraftedBy(player)){
                 selectSpell(SpellRegistry.none());
                 return;
             }
@@ -97,11 +97,12 @@ public class ScrollForgeContainer extends UpgradeContainerBase<ScrollForgeWrappe
     @Override
     public void refreshRecipeResult() {
         super.refreshRecipeResult();
+        refreshResult(player);
     }
 
     public void refreshResult(Player player){
         var spell = upgradeWrapper.getSelected();
-        if (!ISSHelper.isAvailableSpellForServer(spell) || !spell.canBeCraftedBy(player))
+        if (!ISSHelper.isCraftableSpellForServer(spell) || !spell.canBeCraftedBy(player))
             resultInventory.setItem(0, ItemStack.EMPTY);
         else if (getUpgradeWrapper().canMakeScrollWithIngredients(player)) resultInventory.setItem(0, upgradeWrapper.createScroll(spell, player));
         else{

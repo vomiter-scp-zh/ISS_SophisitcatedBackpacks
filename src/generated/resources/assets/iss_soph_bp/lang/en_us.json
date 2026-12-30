@@ -8,6 +8,8 @@
   "gui.iss_soph_bp.alchemist_cauldron.reagent_slot": "Brewing reagent",
   "gui.iss_soph_bp.alchemist_cauldron.reagents": "Reagents",
   "gui.iss_soph_bp.alchemist_cauldron.tooltip": "Alchemist Cauldron",
+  "gui.iss_soph_bp.alchemist_pump": "Alchemist Pump",
+  "gui.iss_soph_bp.alchemist_pump.tooltip": "Alchemist Pump",
   "gui.iss_soph_bp.arcane_anvil": "Arcane Anvil",
   "gui.iss_soph_bp.arcane_anvil.tooltip": "Arcane Anvil",
   "gui.iss_soph_bp.cauldron_tank.conflict": "An Alchemist Cauldron Upgrade can be installed alongside at most one Tank Upgrade.",

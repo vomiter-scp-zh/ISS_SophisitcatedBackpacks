@@ -9,13 +9,14 @@
     "RenderInfoMixin",
     "TankRenderInfoMixin",
     "TankUpgradeItemMixin",
-    "client.LargeResultSelectorMixin"
+    "client.AdvancedPumpUpgradeTabMixin"
   ],
   "client": [
     "client.BackpackBakedModelMixin",
     "client.BackpackBlockMixin",
     "client.BackpackLayerRendererMixin",
     "client.CauldronParticleOptionsMixin",
+    "client.LargeResultSelectorMixin",
     "client.TintedBubblePopParticleProviderMixin"
   ],
   "injectors": {
