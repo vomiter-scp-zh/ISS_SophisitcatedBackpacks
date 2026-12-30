@@ -140,6 +140,9 @@ public class ScrollForgeWrapper extends UpgradeWrapperBase<ScrollForgeWrapper, S
         protected void onContentsChanged(int slot, ItemStack oldStack, ItemStack newStack) {
             super.onContentsChanged(slot, oldStack, newStack);
             ScrollForgeWrapper.this.save();
+            if (!canMakeScrollWithIngredients(ISSHelper.getScrollSpell(resultInventory.getItem(0)))){
+                resultInventory.setItem(0, ItemStack.EMPTY);
+            }
         }
     }
 

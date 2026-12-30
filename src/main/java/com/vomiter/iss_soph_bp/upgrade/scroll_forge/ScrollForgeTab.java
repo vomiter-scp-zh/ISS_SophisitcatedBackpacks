@@ -1,5 +1,7 @@
 package com.vomiter.iss_soph_bp.upgrade.scroll_forge;
 
+import com.vomiter.iss_soph_bp.ISSHelper;
+import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -78,7 +80,10 @@ public class ScrollForgeTab extends UpgradeSettingsTab<ScrollForgeContainer> {
                         results,
                         0,
                         i -> {
-                            getContainer().selectSpell(spells.get(i));
+                            var spell = spells.get(i);
+                            var spellData = ISSHelper.getScrollSpell(getContainer().getUpgradeWrapper().createScroll(spell, minecraft.player));
+                            boolean canMake = getContainer().getUpgradeWrapper().canMakeScrollWithIngredients(spellData);
+                            if (canMake) getContainer().selectSpell(spells.get(i)); else getContainer().selectSpell(SpellRegistry.none());
                         },
                         SoundEvents.UI_STONECUTTER_SELECT_RECIPE
                 )
