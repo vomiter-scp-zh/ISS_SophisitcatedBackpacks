@@ -86,8 +86,6 @@ public class ArcaneAnvilContainer extends UpgradeContainerBase<ArcaneAnvilWrappe
         }
 
         private void refreshInputs() {
-            // ArcaneAnvilMenu consumes one item per input. Limiting the copies to
-            // one also ensures branches that copy the base stack only produce one.
             ItemStack base = upgradeWrapper.getInventory().getStackInSlot(0).copyWithCount(1);
             ItemStack modifier = upgradeWrapper.getInventory().getStackInSlot(1).copyWithCount(1);
             if (ItemStack.matches(base, inputSlots.getItem(0))
