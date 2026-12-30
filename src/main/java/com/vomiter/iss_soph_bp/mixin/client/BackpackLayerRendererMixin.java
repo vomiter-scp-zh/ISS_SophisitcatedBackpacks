@@ -1,4 +1,4 @@
-package com.vomiter.iss_soph_bp.mixin;
+package com.vomiter.iss_soph_bp.mixin.client;
 
 import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.AlchemistCauldronParticleHelper;
 import net.minecraft.client.Minecraft;

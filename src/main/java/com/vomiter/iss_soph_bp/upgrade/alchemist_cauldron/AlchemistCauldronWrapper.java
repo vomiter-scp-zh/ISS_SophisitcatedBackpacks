@@ -8,6 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
+import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import net.neoforged.neoforge.items.ComponentItemHandler;
 import net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems;
 import net.p3pp3rf1y.sophisticatedcore.api.IStorageWrapper;
@@ -138,6 +139,70 @@ public class AlchemistCauldronWrapper extends UpgradeWrapperBase<AlchemistCauldr
     public void forceUpdateTankRenderInfo() {
         IRenderedTankUpgrade.TankRenderInfo renderInfo = new AlchemistCauldronRenderInfo(fluidContents, getCapacity(storageWrapper));
         this.updateTankRenderInfoCallback.accept(renderInfo);
+    }
+
+    public IFluidHandlerItem getFluidHandler(){
+        return new AlchemistCauldronFluidHandler();
+    }
+
+    public class AlchemistCauldronFluidHandler implements IFluidHandlerItem{
+        @Override
+        public ItemStack getContainer() {
+            return AlchemistCauldronWrapper.this.upgrade;
+        }
+
+        @Override
+        public int getTanks() {
+            return fluidContents.length;
+        }
+
+        @Override
+        public FluidStack getFluidInTank(int i) {
+            return fluidContents[i];
+        }
+
+        @Override
+        public int getTankCapacity(int i) {
+            int total = AlchemistCauldronWrapper.this.getCapacity(AlchemistCauldronWrapper.this.getStorageWrapper());
+            for (int i1 = 0; i1 < fluidContents.length; i1++) {
+                if (i != i1) total -= fluidContents[i].getAmount();
+            }
+            return total;
+        }
+
+        @Override
+        public boolean isFluidValid(int i, FluidStack fluidStack) {
+            return fluidContents[i].isEmpty() || FluidStack.isSameFluidSameComponents(fluidStack, fluidContents[i]);
+        }
+
+        @Override
+        public int fill(FluidStack fluidStack, FluidAction fluidAction) {
+            return AlchemistCauldronHandler.fillWrapper(
+                    AlchemistCauldronWrapper.this,
+                    fluidStack,
+                    fluidAction == FluidAction.SIMULATE
+            ).getAmount();
+        }
+
+        @Override
+        public FluidStack drain(FluidStack fluidStack, FluidAction fluidAction) {
+            int index = -1;
+            for (int i = 0; i < fluidContents.length; i++) {
+                if (FluidStack.isSameFluidSameComponents(fluidContents[i], fluidStack)) index = i;
+            }
+            if (index == -1) return FluidStack.EMPTY;
+            return AlchemistCauldronHandler.drainFluid(AlchemistCauldronWrapper.this, index, fluidStack.getAmount(), fluidAction == FluidAction.SIMULATE);
+        }
+
+        @Override
+        public FluidStack drain(int max, FluidAction fluidAction) {
+            int index = -1;
+            for (int i = 0; i < fluidContents.length; i++) {
+                if (!fluidContents[i].isEmpty()) index = i;
+            }
+            if (index == -1) return FluidStack.EMPTY;
+            return AlchemistCauldronHandler.drainFluid(AlchemistCauldronWrapper.this, index, max, fluidAction == FluidAction.SIMULATE);
+        }
     }
 
     public class AlchemistCauldronItemHandler extends ComponentItemHandler {

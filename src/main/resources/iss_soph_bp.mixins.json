@@ -3,16 +3,18 @@
   "package": "com.vomiter.iss_soph_bp.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "FluidFilterContainerMixin",
+    "PumpUpgradeWrapperAccessor",
     "RenderInfoMixin",
     "TankRenderInfoMixin",
     "TankUpgradeItemMixin"
   ],
   "client": [
-    "BackpackBakedModelMixin",
-    "BackpackBlockMixin",
-    "BackpackLayerRendererMixin",
-    "CauldronParticleOptionsMixin",
-    "TintedBubblePopParticleProviderMixin"
+    "client.BackpackBakedModelMixin",
+    "client.BackpackBlockMixin",
+    "client.BackpackLayerRendererMixin",
+    "client.CauldronParticleOptionsMixin",
+    "client.TintedBubblePopParticleProviderMixin"
   ],
   "injectors": {
     "defaultRequire": 1
