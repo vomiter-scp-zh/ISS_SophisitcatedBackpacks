@@ -15,6 +15,8 @@
   "gui.iss_soph_bp.cauldron_tank.conflict": "煉金坩堝升級最多只能與一個儲罐升級同時安裝。",
   "gui.iss_soph_bp.inscription_table": "法術抄寫",
   "gui.iss_soph_bp.inscription_table.tooltip": "法術抄寫",
+  "gui.iss_soph_bp.scroll_forge": "卷軸撰寫",
+  "gui.iss_soph_bp.scroll_forge.tooltip": "卷軸撰寫",
   "item.iss_soph_bp.alchemist_cauldron_upgrade": "煉金坩堝升級",
   "item.iss_soph_bp.alchemist_cauldron_upgrade.tooltip": "共用儲槽可存放最多四種液體，並自動處理煉金坩堝配方。",
   "item.iss_soph_bp.alchemist_pump_upgrade": "煉金幫浦升級",
@@ -23,5 +25,7 @@
   "item.iss_soph_bp.arcane_anvil_upgrade.tooltip": "直接在背包內使用奧術鐵砧加工物品。",
   "item.iss_soph_bp.inscription_table_upgrade": "法術抄寫升級",
   "item.iss_soph_bp.inscription_table_upgrade.tooltip": "使用卷軸將法術加入法術書，或將法術從法術書取出。",
+  "item.iss_soph_bp.scroll_forge_upgrade": "卷軸撰寫升級",
+  "item.iss_soph_bp.scroll_forge_upgrade.tooltip": "直接在背包內撰寫卷軸",
   "itemGroup.iss_soph_bp.upgrades": "法術、法術書與精妙背包"
 }

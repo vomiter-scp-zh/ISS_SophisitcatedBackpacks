@@ -38,6 +38,7 @@ public class ISSBPLanguageProvider extends LanguageProvider {
                 text("Adds and removes spells from spellbooks using scrolls.",
                         "使用卷軸將法術加入法術書，或將法術從法術書取出。")
         );
+
         add("gui.iss_soph_bp.cauldron_tank.conflict",
                 text("An Alchemist Cauldron Upgrade can be installed alongside at most one Tank Upgrade.",
                         "煉金坩堝升級最多只能與一個儲罐升級同時安裝。"));
@@ -54,6 +55,11 @@ public class ISSBPLanguageProvider extends LanguageProvider {
                 text("Arcane Anvil", "奧術鐵砧"),
                 text("Processes Arcane Anvil operations directly in the backpack.",
                         "直接在背包內使用奧術鐵砧加工物品。")
+        );
+
+        addUpgradeItemAndTabAndTooltip(ISSBPItems.SCROLL_FORGE_UPGRADE,
+                text("Scroll Forge", "卷軸撰寫"),
+                text("Make scrolls directly in the backpack.", "直接在背包內撰寫卷軸")
         );
     }
 

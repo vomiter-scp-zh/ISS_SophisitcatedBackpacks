@@ -8,8 +8,7 @@
     "PumpUpgradeWrapperMixin",
     "RenderInfoMixin",
     "TankRenderInfoMixin",
-    "TankUpgradeItemMixin",
-    "client.AdvancedPumpUpgradeTabMixin"
+    "TankUpgradeItemMixin"
   ],
   "client": [
     "client.BackpackBakedModelMixin",
@@ -17,7 +16,8 @@
     "client.BackpackLayerRendererMixin",
     "client.CauldronParticleOptionsMixin",
     "client.LargeResultSelectorMixin",
-    "client.TintedBubblePopParticleProviderMixin"
+    "client.TintedBubblePopParticleProviderMixin",
+    "client.AdvancedPumpUpgradeTabMixin"
   ],
   "injectors": {
     "defaultRequire": 1

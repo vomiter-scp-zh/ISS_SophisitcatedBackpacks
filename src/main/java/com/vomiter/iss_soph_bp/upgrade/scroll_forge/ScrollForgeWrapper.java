@@ -64,7 +64,7 @@ public class ScrollForgeWrapper extends UpgradeWrapperBase<ScrollForgeWrapper, S
     }
 
     public ItemStack createScroll(AbstractSpell spell){
-        if (spell.allowCrafting()){
+        if (!spell.allowCrafting()){
             return ItemStack.EMPTY;
         }
         if (!spell.isEnabled()){
