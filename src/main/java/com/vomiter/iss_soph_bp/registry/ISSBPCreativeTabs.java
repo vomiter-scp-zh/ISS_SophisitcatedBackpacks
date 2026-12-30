@@ -20,6 +20,7 @@ public class ISSBPCreativeTabs {
                         output.accept(ISSBPItems.ALCHEMIST_CAULDRON_UPGRADE.get());
                         output.accept(ISSBPItems.ALCHEMIST_PUMP_UPGRADE.get());
                         output.accept(ISSBPItems.INSCRIPTION_TABLE_UPGRADE.get());
+                        output.accept(ISSBPItems.ARCANE_ANVIL_UPGRADE.get());
                     })
                     .build());
 }

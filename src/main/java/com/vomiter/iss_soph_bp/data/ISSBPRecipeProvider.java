@@ -9,6 +9,7 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -18,7 +19,7 @@ public class ISSBPRecipeProvider extends RecipeProvider {
     }
 
     @Override
-    protected void buildRecipes(RecipeOutput output) {
+    protected void buildRecipes(@NotNull RecipeOutput output) {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ISSBPItems.ALCHEMIST_CAULDRON_UPGRADE.get())
                 .requires(ModItems.TANK_UPGRADE.get())
                 .requires(ItemRegistry.ALCHEMIST_CAULDRON_BLOCK_ITEM.get())
@@ -29,6 +30,18 @@ public class ISSBPRecipeProvider extends RecipeProvider {
                 .requires(ModItems.ADVANCED_PUMP_UPGRADE.get())
                 .requires(ItemRegistry.ARCANE_ESSENCE.get(), 8)
                 .unlockedBy("has_advanced_pump_upgrade", has(ModItems.ADVANCED_PUMP_UPGRADE.get()))
+                .save(output);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ISSBPItems.INSCRIPTION_TABLE_UPGRADE.get())
+                .requires(ModItems.CRAFTING_UPGRADE.get())
+                .requires(ItemRegistry.INSCRIPTION_TABLE_BLOCK_ITEM.get())
+                .unlockedBy("has_advanced_inscription_table", has(ItemRegistry.INSCRIPTION_TABLE_BLOCK_ITEM.get()))
+                .save(output);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ISSBPItems.ARCANE_ANVIL_UPGRADE.get())
+                .requires(ModItems.UPGRADE_BASE.get())
+                .requires(ItemRegistry.ACANE_ANVIL_BLOCK_ITEM.get())
+                .unlockedBy("has_arcane_anvil", has(ItemRegistry.ACANE_ANVIL_BLOCK_ITEM.get()))
                 .save(output);
     }
 }

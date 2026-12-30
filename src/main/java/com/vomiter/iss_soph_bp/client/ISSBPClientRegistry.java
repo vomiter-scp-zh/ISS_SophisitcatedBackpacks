@@ -6,6 +6,9 @@ import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.*;
 import com.vomiter.iss_soph_bp.upgrade.inscription_table.InscriptionTableContainer;
 import com.vomiter.iss_soph_bp.upgrade.inscription_table.InscriptionTableTab;
 import com.vomiter.iss_soph_bp.upgrade.inscription_table.InscriptionTableWrapper;
+import com.vomiter.iss_soph_bp.upgrade.arcane_anvil.ArcaneAnvilContainer;
+import com.vomiter.iss_soph_bp.upgrade.arcane_anvil.ArcaneAnvilTab;
+import com.vomiter.iss_soph_bp.upgrade.arcane_anvil.ArcaneAnvilWrapper;
 import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -45,6 +48,15 @@ public final class ISSBPClientRegistry {
                                     "gui.iss_soph_bp.inscription_table", "Inscription Table"),
                             Component.translatableWithFallback(
                                     "gui.iss_soph_bp.inscription_table.tooltip", "Inscription Table")));
+
+            UpgradeGuiManager.<ArcaneAnvilWrapper, ArcaneAnvilContainer, ArcaneAnvilTab>registerTab(
+                    ISSBPContainers.ARCANE_ANVIL,
+                    (container, position, screen) -> new ArcaneAnvilTab(
+                            container, position, screen,
+                            Component.translatableWithFallback(
+                                    "gui.iss_soph_bp.arcane_anvil", "Arcane Anvil"),
+                            Component.translatableWithFallback(
+                                    "gui.iss_soph_bp.arcane_anvil.tooltip", "Arcane Anvil")));
         });
     }
 }

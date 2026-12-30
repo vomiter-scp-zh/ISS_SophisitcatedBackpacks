@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "sophisticatedbackpacks:crafting_upgrade"
+    },
+    {
+      "item": "irons_spellbooks:inscription_table"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "iss_soph_bp:inscription_table_upgrade"
+  }
+}

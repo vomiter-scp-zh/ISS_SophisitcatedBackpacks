@@ -27,6 +27,8 @@ public class ISSBPItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
     protected void addTags(HolderLookup.Provider lookup) {
         tag(BACKPACK_UPGRADES)
                 .add(ISSBPItems.ALCHEMIST_CAULDRON_UPGRADE.get())
-                .add(ISSBPItems.ALCHEMIST_PUMP_UPGRADE.get());
+                .add(ISSBPItems.ALCHEMIST_PUMP_UPGRADE.get())
+                .add(ISSBPItems.INSCRIPTION_TABLE_UPGRADE.get())
+                .add(ISSBPItems.ARCANE_ANVIL_UPGRADE.get());
     }
 }

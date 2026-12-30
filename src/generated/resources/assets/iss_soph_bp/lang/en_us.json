@@ -1,5 +1,6 @@
 {
   "gui.iss_soph_bp.alchemist_cauldron": "Alchemist Cauldron",
+  "gui.iss_soph_bp.alchemist_cauldron.conflict": "Only one Alchemist Cauldron can be installed.",
   "gui.iss_soph_bp.alchemist_cauldron.drain": "Drain",
   "gui.iss_soph_bp.alchemist_cauldron.drain_slot": "Fill from the cauldron",
   "gui.iss_soph_bp.alchemist_cauldron.fill": "Fill",
@@ -7,9 +8,18 @@
   "gui.iss_soph_bp.alchemist_cauldron.reagent_slot": "Brewing reagent",
   "gui.iss_soph_bp.alchemist_cauldron.reagents": "Reagents",
   "gui.iss_soph_bp.alchemist_cauldron.tooltip": "Alchemist Cauldron",
+  "gui.iss_soph_bp.arcane_anvil": "Arcane Anvil",
+  "gui.iss_soph_bp.arcane_anvil.tooltip": "Arcane Anvil",
+  "gui.iss_soph_bp.cauldron_tank.conflict": "An Alchemist Cauldron Upgrade can be installed alongside at most one Tank Upgrade.",
+  "gui.iss_soph_bp.inscription_table": "Inscription Table",
+  "gui.iss_soph_bp.inscription_table.tooltip": "Inscription Table",
   "item.iss_soph_bp.alchemist_cauldron_upgrade": "Alchemist Cauldron Upgrade",
   "item.iss_soph_bp.alchemist_cauldron_upgrade.tooltip": "Stores up to four fluid types in a shared tank and processes Alchemist Cauldron recipes.",
   "item.iss_soph_bp.alchemist_pump_upgrade": "Alchemist Pump Upgrade",
   "item.iss_soph_bp.alchemist_pump_upgrade.tooltip": "Transfers fluids to and from the Alchemist Cauldron Upgrade.",
+  "item.iss_soph_bp.arcane_anvil_upgrade": "Arcane Anvil Upgrade",
+  "item.iss_soph_bp.arcane_anvil_upgrade.tooltip": "Processes Arcane Anvil operations directly in the backpack.",
+  "item.iss_soph_bp.inscription_table_upgrade": "Inscription Table Upgrade",
+  "item.iss_soph_bp.inscription_table_upgrade.tooltip": "Adds and removes spells from spellbooks using scrolls.",
   "itemGroup.iss_soph_bp.upgrades": "Spells, Spellbooks and Sophisticated Backpacks"
 }
