@@ -1,8 +1,10 @@
 package com.vomiter.iss_soph_bp.upgrade.scroll_forge;
 
+import com.vomiter.iss_soph_bp.ISSHelper;
 import com.vomiter.iss_soph_bp.registry.ISSBPDataComponents;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
+import io.redspace.ironsspellbooks.spells.NoneSpell;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ResultContainer;
@@ -29,6 +31,9 @@ public class ScrollForgeContainer extends UpgradeContainerBase<ScrollForgeWrappe
             @Override
             public boolean mayPickup(@NotNull Player player) {
                 if (getItem().has(ISSBPDataComponents.SCROLL_FORGE_ERROR)){
+                    return false;
+                }
+                if (ISSHelper.getScrollSpell(getItem()).getSpell() instanceof NoneSpell){
                     return false;
                 }
                 for (int i = 0; i < upgradeWrapper.getIngredientInventory().getSlots(); i++) {
@@ -68,18 +73,16 @@ public class ScrollForgeContainer extends UpgradeContainerBase<ScrollForgeWrappe
         sendDataToServer(() -> {
             CompoundTag tag = new CompoundTag();
             tag.putString("selectedSpell", spell.getSpellId());
-            tag.putUUID("player", player.getUUID());
             return tag;
         });
     }
 
     @Override
     public void handlePacket(CompoundTag tag) {
-        if (tag.contains("selectedSpell") && tag.contains("player")) {
-            var spell = SpellRegistry.getSpell(
-                    tag.getString("selectedSpell")
-            );
+        if (tag.contains("selectedSpell")) {
+            var spell = SpellRegistry.getSpell(tag.getString("selectedSpell"));
             if (spell.canBeCraftedBy(player)) selectSpell(spell);
+            else selectSpell(SpellRegistry.none());
         }
     }
 
