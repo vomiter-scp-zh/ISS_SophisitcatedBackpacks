@@ -3,6 +3,9 @@ package com.vomiter.iss_soph_bp.client;
 import com.vomiter.iss_soph_bp.ISSBackpacks;
 import com.vomiter.iss_soph_bp.registry.ISSBPContainers;
 import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.*;
+import com.vomiter.iss_soph_bp.upgrade.inscription_table.InscriptionTableContainer;
+import com.vomiter.iss_soph_bp.upgrade.inscription_table.InscriptionTableTab;
+import com.vomiter.iss_soph_bp.upgrade.inscription_table.InscriptionTableWrapper;
 import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -33,6 +36,15 @@ public final class ISSBPClientRegistry {
                     ISSBPContainers.ALCHEMIST_CAULDRON,
                     AlchemistCauldronInventoryControl::new
             );
+
+            UpgradeGuiManager.<InscriptionTableWrapper, InscriptionTableContainer, InscriptionTableTab>registerTab(
+                    ISSBPContainers.INSCRIPTION_TABLE,
+                    (container, position, screen) -> new InscriptionTableTab(
+                            container, position, screen,
+                            Component.translatableWithFallback(
+                                    "gui.iss_soph_bp.inscription_table", "Inscription Table"),
+                            Component.translatableWithFallback(
+                                    "gui.iss_soph_bp.inscription_table.tooltip", "Inscription Table")));
         });
     }
 }

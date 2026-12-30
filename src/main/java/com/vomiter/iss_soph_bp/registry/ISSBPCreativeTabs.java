@@ -19,6 +19,7 @@ public class ISSBPCreativeTabs {
                     .displayItems((parameters, output) -> {
                         output.accept(ISSBPItems.ALCHEMIST_CAULDRON_UPGRADE.get());
                         output.accept(ISSBPItems.ALCHEMIST_PUMP_UPGRADE.get());
+                        output.accept(ISSBPItems.INSCRIPTION_TABLE_UPGRADE.get());
                     })
                     .build());
 }

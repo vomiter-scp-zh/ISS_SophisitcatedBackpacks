@@ -3,6 +3,7 @@ package com.vomiter.iss_soph_bp.registry;
 import com.vomiter.iss_soph_bp.ISSBackpacks;
 import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.AlchemistCauldronItem;
 import com.vomiter.iss_soph_bp.upgrade.alchemist_pump.AlchemistPumpItem;
+import com.vomiter.iss_soph_bp.upgrade.inscription_table.InscriptionTableItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -18,4 +19,9 @@ public class ISSBPItems {
     public static final DeferredHolder<Item, AlchemistPumpItem> ALCHEMIST_PUMP_UPGRADE =
             ITEMS.register("alchemist_pump_upgrade", () -> new AlchemistPumpItem(
                     Config.SERVER.pumpUpgrade, Config.SERVER.maxUpgradesPerStorage));
+
+    public static final DeferredHolder<Item, InscriptionTableItem> INSCRIPTION_TABLE_UPGRADE =
+            ITEMS.register("inscription_table_upgrade", () -> new InscriptionTableItem(
+                    Config.SERVER.maxUpgradesPerStorage));
+
 }
