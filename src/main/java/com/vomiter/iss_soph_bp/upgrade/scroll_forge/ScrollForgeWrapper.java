@@ -1,16 +1,15 @@
 package com.vomiter.iss_soph_bp.upgrade.scroll_forge;
 
+import com.vomiter.iss_soph_bp.ISSHelper;
 import com.vomiter.iss_soph_bp.registry.ISSBPDataComponents;
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.spells.SpellData;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
-import io.redspace.ironsspellbooks.gui.scroll_forge.ScrollForgeMenu;
-import io.redspace.ironsspellbooks.gui.scroll_forge.ScrollForgeScreen;
 import io.redspace.ironsspellbooks.item.InkItem;
 import io.redspace.ironsspellbooks.util.ModTags;
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.p3pp3rf1y.sophisticatedcore.api.IStorageWrapper;
@@ -38,6 +37,23 @@ public class ScrollForgeWrapper extends UpgradeWrapperBase<ScrollForgeWrapper, S
 
     public AbstractSpell getSelected() {
         return selected;
+    }
+
+    public ItemStack createScroll(AbstractSpell spell, Player player){
+        var scroll = createScroll(spell);
+        if (!spell.canBeCraftedBy(player)){
+            scroll.set(ISSBPDataComponents.SCROLL_FORGE_ERROR, ScrollForgeContainer.ActivityState.UNLEARNED_ERROR.name());
+        }
+        return scroll;
+    }
+
+    public ItemStack createScroll(AbstractSpell spell){
+        if (getInkRarity() == null || spell.getMinLevelForRarity(getInkRarity()) <= 0){
+            var erroredScroll = ISSHelper.createScroll(new SpellData(spell, spell.getMinLevel()));
+            erroredScroll.set(ISSBPDataComponents.SCROLL_FORGE_ERROR, ScrollForgeContainer.ActivityState.INK_ERROR.name());
+            return erroredScroll;
+        }
+        return ISSHelper.createScroll(new SpellData(spell, spell.getMinLevelForRarity(getInkRarity())));
     }
 
     public void setSelected(AbstractSpell selected) {

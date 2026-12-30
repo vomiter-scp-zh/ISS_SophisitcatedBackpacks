@@ -1,7 +1,5 @@
 package com.vomiter.iss_soph_bp.upgrade.scroll_forge;
 
-import com.vomiter.iss_soph_bp.ISSHelper;
-import io.redspace.ironsspellbooks.api.spells.SpellData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -72,8 +70,7 @@ public class ScrollForgeTab extends UpgradeSettingsTab<ScrollForgeContainer> {
         var spells = getContainer().getUpgradeWrapper().generateSpellList();
         for (int i = 0; i < spells.size(); i++) {
             var spell = spells.get(i);
-            var level = spell.getMinLevelForRarity(getContainer().getUpgradeWrapper().getInkRarity());
-            results.add(new LargeResultSelector.ResultEntry(i, ISSHelper.createScroll(new SpellData(spell, level)), false));
+            results.add(new LargeResultSelector.ResultEntry(i, getContainer().getUpgradeWrapper().createScroll(spell, minecraft.player), false));
         }
         this.screen.setModalOverlay(
                 new LargeResultSelector(
@@ -81,8 +78,7 @@ public class ScrollForgeTab extends UpgradeSettingsTab<ScrollForgeContainer> {
                         results,
                         0,
                         i -> {
-                            getContainer().getUpgradeWrapper().setSelected(spells.get(i));
-                            getContainer().refreshResult();
+                            getContainer().selectSpell(spells.get(i));
                         },
                         SoundEvents.UI_STONECUTTER_SELECT_RECIPE
                 )

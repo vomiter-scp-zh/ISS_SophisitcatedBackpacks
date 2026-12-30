@@ -1,7 +1,8 @@
 package com.vomiter.iss_soph_bp.upgrade.scroll_forge;
 
-import com.vomiter.iss_soph_bp.ISSHelper;
-import io.redspace.ironsspellbooks.api.spells.SpellData;
+import com.vomiter.iss_soph_bp.registry.ISSBPDataComponents;
+import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
+import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ResultContainer;
@@ -24,8 +25,26 @@ public class ScrollForgeContainer extends UpgradeContainerBase<ScrollForgeWrappe
             ));
         }
         slots.add(new Slot(resultInventory, 0, -100, -100){
+
             @Override
-            public void onTake(Player player, ItemStack stack) {
+            public boolean mayPickup(@NotNull Player player) {
+                if (getItem().has(ISSBPDataComponents.SCROLL_FORGE_ERROR)){
+                    return false;
+                }
+                for (int i = 0; i < upgradeWrapper.getIngredientInventory().getSlots(); i++) {
+                    if(upgradeWrapper.getIngredientInventory()
+                            .extractItem(i, 1, true).isEmpty()) return false;
+                }
+                return super.mayPickup(player);
+            }
+
+            @Override
+            public boolean mayPlace(@NotNull ItemStack stack) {
+                return false;
+            }
+
+            @Override
+            public void onTake(@NotNull Player player, @NotNull ItemStack stack) {
                 super.onTake(player, stack);
                 for (int i = 0; i < upgradeWrapper.getIngredientInventory().getSlots(); i++) {
                     upgradeWrapper.getIngredientInventory()
@@ -34,15 +53,41 @@ public class ScrollForgeContainer extends UpgradeContainerBase<ScrollForgeWrappe
                 refreshResult();
             }
         });
+
+        refreshResult();
     }
 
     public void refreshResult(){
         var spell = upgradeWrapper.getSelected();
-        resultInventory.setItem(0, ISSHelper.createScroll(new SpellData(upgradeWrapper.getSelected(), spell.getMinLevelForRarity(upgradeWrapper.getInkRarity()))));
+        resultInventory.setItem(0, getUpgradeWrapper().createScroll(spell));
+    }
+
+    public void selectSpell(AbstractSpell spell) {
+        upgradeWrapper.setSelected(spell);
+        refreshResult();
+        sendDataToServer(() -> {
+            CompoundTag tag = new CompoundTag();
+            tag.putString("selectedSpell", spell.getSpellId());
+            tag.putUUID("player", player.getUUID());
+            return tag;
+        });
     }
 
     @Override
-    public void handlePacket(@NotNull CompoundTag compoundTag) {
-
+    public void handlePacket(CompoundTag tag) {
+        if (tag.contains("selectedSpell") && tag.contains("player")) {
+            var spell = SpellRegistry.getSpell(
+                    tag.getString("selectedSpell")
+            );
+            if (spell.canBeCraftedBy(player)) selectSpell(spell);
+        }
     }
+
+    enum ActivityState {
+        DISABLED,
+        INK_ERROR,
+        UNLEARNED_ERROR;
+    }
+
+
 }

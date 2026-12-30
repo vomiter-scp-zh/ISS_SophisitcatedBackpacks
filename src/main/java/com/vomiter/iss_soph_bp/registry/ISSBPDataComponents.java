@@ -36,4 +36,9 @@ public class ISSBPDataComponents {
                     .persistent(ResourceLocation.CODEC)
                     .networkSynchronized(ResourceLocation.STREAM_CODEC));
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> SCROLL_FORGE_ERROR =
+            COMPONENTS.registerComponentType("scroll_forge_error", builder -> builder
+                    .persistent(Codec.STRING)
+                    .networkSynchronized(ByteBufCodecs.stringUtf8(64)));
+
 }
