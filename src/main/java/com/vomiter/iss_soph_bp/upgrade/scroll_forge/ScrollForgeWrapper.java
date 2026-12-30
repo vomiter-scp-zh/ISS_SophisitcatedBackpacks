@@ -8,8 +8,10 @@ import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.spells.SpellData;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.item.InkItem;
+import io.redspace.ironsspellbooks.spells.NoneSpell;
 import io.redspace.ironsspellbooks.util.ModTags;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.p3pp3rf1y.sophisticatedcore.api.IStorageWrapper;
@@ -26,6 +28,7 @@ public class ScrollForgeWrapper extends UpgradeWrapperBase<ScrollForgeWrapper, S
 
     private AbstractSpell selected = SpellRegistry.none();
     private final ScrollForgeInventory ingredientInventory;
+    private final ResultContainer resultInventory = new ResultContainer();
 
     public ScrollForgeWrapper(IStorageWrapper storageWrapper, ItemStack upgrade, Consumer<ItemStack> upgradeSaveHandler) {
         super(storageWrapper, upgrade, upgradeSaveHandler);
@@ -39,15 +42,29 @@ public class ScrollForgeWrapper extends UpgradeWrapperBase<ScrollForgeWrapper, S
         return selected;
     }
 
+    public boolean canMakeScrollWithIngredients(SpellData data){
+        var spell = data.getSpell();
+        var spellLevel = data.getLevel();
+        if (spell.getRarity(spellLevel) != getInkRarity()) return false;
+        if (!spell.getSchoolType().isFocus(getIngredientInventory().getStackInSlot(ScrollForgeInventory.FOCUS_SLOT))) return false;
+        if (getIngredientInventory().getStackInSlot(ScrollForgeInventory.PAPER_SLOT).isEmpty()) return false;
+        return true;
+    }
+
     public ItemStack createScroll(AbstractSpell spell, Player player){
         var scroll = createScroll(spell);
-        if (!spell.canBeCraftedBy(player)){
+        if (!spell.canBeCraftedBy(player) && spell.isEnabled()){
             scroll.set(ISSBPDataComponents.SCROLL_FORGE_ERROR, ScrollForgeContainer.ActivityState.UNLEARNED_ERROR.name());
         }
         return scroll;
     }
 
     public ItemStack createScroll(AbstractSpell spell){
+        if (!spell.isEnabled()){
+            var erroredScroll = ISSHelper.createScroll(new SpellData(spell, spell.getMinLevel()));
+            erroredScroll.set(ISSBPDataComponents.SCROLL_FORGE_ERROR, ScrollForgeContainer.ActivityState.DISABLED.name());
+            return erroredScroll;
+        }
         if (getInkRarity() == null || spell.getMinLevelForRarity(getInkRarity()) <= 0){
             var erroredScroll = ISSHelper.createScroll(new SpellData(spell, spell.getMinLevel()));
             erroredScroll.set(ISSBPDataComponents.SCROLL_FORGE_ERROR, ScrollForgeContainer.ActivityState.INK_ERROR.name());
@@ -87,6 +104,17 @@ public class ScrollForgeWrapper extends UpgradeWrapperBase<ScrollForgeWrapper, S
             availableSpells.addAll(spells);
         }
         return availableSpells;
+    }
+
+    public ResultContainer getResultInventory() {
+        return resultInventory;
+    }
+
+    public void refreshResult(Player player){
+        var spell = getSelected();
+        if (spell instanceof NoneSpell || !spell.canBeCraftedBy(player) || !spell.isEnabled())
+            resultInventory.setItem(0, ItemStack.EMPTY);
+        else resultInventory.setItem(0, createScroll(spell));
     }
 
 
