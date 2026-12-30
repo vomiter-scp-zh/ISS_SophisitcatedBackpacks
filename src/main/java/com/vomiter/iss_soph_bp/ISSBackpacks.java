@@ -3,6 +3,7 @@ package com.vomiter.iss_soph_bp;
 import com.mojang.logging.LogUtils;
 import com.vomiter.iss_soph_bp.data.ISSBPDataGenerators;
 import com.vomiter.iss_soph_bp.registry.ISSBPContainers;
+import com.vomiter.iss_soph_bp.registry.ISSBPCreativeTabs;
 import com.vomiter.iss_soph_bp.registry.ISSBPDataComponents;
 import com.vomiter.iss_soph_bp.registry.ISSBPItems;
 import net.neoforged.bus.api.IEventBus;
@@ -19,6 +20,7 @@ public class ISSBackpacks {
     public ISSBackpacks(IEventBus modEventBus, ModContainer modContainer) {
         ISSBPDataComponents.COMPONENTS.register(modEventBus);
         ISSBPItems.ITEMS.register(modEventBus);
+        ISSBPCreativeTabs.TABS.register(modEventBus);
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(ISSBPDataGenerators::gatherData);
     }

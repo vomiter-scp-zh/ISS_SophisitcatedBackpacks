@@ -8,5 +8,8 @@
   "gui.iss_soph_bp.alchemist_cauldron.reagents": "材料",
   "gui.iss_soph_bp.alchemist_cauldron.tooltip": "煉金坩堝",
   "item.iss_soph_bp.alchemist_cauldron_upgrade": "煉金坩堝升級",
-  "item.iss_soph_bp.alchemist_cauldron_upgrade.tooltip": "共用儲槽可存放最多四種液體，並自動處理煉金坩堝配方。"
+  "item.iss_soph_bp.alchemist_cauldron_upgrade.tooltip": "共用儲槽可存放最多四種液體，並自動處理煉金坩堝配方。",
+  "item.iss_soph_bp.alchemist_pump_upgrade": "煉金幫浦升級",
+  "item.iss_soph_bp.alchemist_pump_upgrade.tooltip": "可向煉金坩堝升級注入或取出液體。",
+  "itemGroup.iss_soph_bp.upgrades": "法術、法術書與精妙背包"
 }

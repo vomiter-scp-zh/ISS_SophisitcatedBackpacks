@@ -5,6 +5,7 @@
   "mixins": [
     "FluidFilterContainerMixin",
     "PumpUpgradeWrapperAccessor",
+    "PumpUpgradeWrapperMixin",
     "RenderInfoMixin",
     "TankRenderInfoMixin",
     "TankUpgradeItemMixin"

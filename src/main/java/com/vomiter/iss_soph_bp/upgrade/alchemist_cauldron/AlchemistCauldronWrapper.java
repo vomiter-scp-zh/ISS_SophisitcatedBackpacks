@@ -158,7 +158,7 @@ public class AlchemistCauldronWrapper extends UpgradeWrapperBase<AlchemistCauldr
 
         @Override
         public FluidStack getFluidInTank(int i) {
-            return fluidContents[i];
+            return fluidContents[i].copy();
         }
 
         @Override

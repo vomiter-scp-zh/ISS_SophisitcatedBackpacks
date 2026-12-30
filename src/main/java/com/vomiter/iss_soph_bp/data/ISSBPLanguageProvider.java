@@ -16,11 +16,18 @@ public class ISSBPLanguageProvider extends LanguageProvider {
 
     @Override
     protected void addTranslations() {
+        add("itemGroup.iss_soph_bp.upgrades",
+                text("Spells, Spellbooks and Sophisticated Backpacks", "法術、法術書與精妙背包"));
         addItem(ISSBPItems.ALCHEMIST_CAULDRON_UPGRADE,
                 text("Alchemist Cauldron Upgrade", "煉金坩堝升級"));
         add("item.iss_soph_bp.alchemist_cauldron_upgrade.tooltip",
                 text("Stores up to four fluid types in a shared tank and processes Alchemist Cauldron recipes.",
                         "共用儲槽可存放最多四種液體，並自動處理煉金坩堝配方。"));
+        addItem(ISSBPItems.ALCHEMIST_PUMP_UPGRADE,
+                text("Alchemist Pump Upgrade", "煉金幫浦升級"));
+        add("item.iss_soph_bp.alchemist_pump_upgrade.tooltip",
+                text("Transfers fluids to and from the Alchemist Cauldron Upgrade.",
+                        "可向煉金坩堝升級注入或取出液體。"));
         add(GUI, text("Alchemist Cauldron", "煉金坩堝"));
         add(GUI + ".tooltip", text("Alchemist Cauldron", "煉金坩堝"));
         add(GUI + ".reagents", text("Reagents", "材料"));

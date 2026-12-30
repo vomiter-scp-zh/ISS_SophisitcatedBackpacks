@@ -34,6 +34,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 public class AlchemistCauldronHandler {
     static void handleItemOutput(ArrayList<ItemStack> outputItems, IStorageWrapper storageWrapper, @Nullable Entity entity, Level level, BlockPos pos) {
@@ -75,6 +76,11 @@ public class AlchemistCauldronHandler {
     }
 
     static ItemStack drainItemWithCauldronRecipe(AlchemistCauldronWrapper alchemistCauldronWrapper, ItemStack stack, Level level){
+        return drainItemWithCauldronRecipe(alchemistCauldronWrapper, stack, level, fluid -> true);
+    }
+
+    public static ItemStack drainItemWithCauldronRecipe(AlchemistCauldronWrapper alchemistCauldronWrapper, ItemStack stack,
+                                                        Level level, Predicate<FluidStack> fluidFilter) {
         RecipeManager recipeManager = level.getRecipeManager();
         SingleRecipeInput fillRecipeInput = new SingleRecipeInput(stack.copyWithCount(1));
         Optional<FillAlchemistCauldronRecipe> fillRecipe = recipeManager.getRecipeFor(RecipeRegistry.ALCHEMIST_CAULDRON_FILL_TYPE.get(), fillRecipeInput, level).map(RecipeHolder::value);
@@ -89,6 +95,7 @@ public class AlchemistCauldronHandler {
         }
         if (fillRecipe.isPresent()) {
             FillAlchemistCauldronRecipe recipe = fillRecipe.get();
+            if (!fluidFilter.test(recipe.result())) return stack;
             int amountThatCanFit = fillWrapper(alchemistCauldronWrapper, recipe.result(), true).getAmount();
             if ((!recipe.mustFitAll() || amountThatCanFit == recipe.result().getAmount()) && amountThatCanFit != 0) {
                 fillWrapper(alchemistCauldronWrapper, recipe.result(), false);
@@ -125,12 +132,14 @@ public class AlchemistCauldronHandler {
     }
 
     public static FluidStack drainFluid(AlchemistCauldronWrapper alchemistCauldronWrapper, int index, int amountRequest, boolean simulate){
-        var contents = alchemistCauldronWrapper.getFluidContents().clone();
+        var contents = alchemistCauldronWrapper.getFluidContents();
         FluidStack stack = contents[index];
         int amountResponse = Math.min(stack.getAmount(), amountRequest);
+        if (amountResponse <= 0) return FluidStack.EMPTY;
+
         FluidStack response = stack.copyWithAmount(amountResponse);
         if (!simulate){
-            stack.setAmount(stack.getAmount() - amountResponse);
+            contents[index] = stack.copyWithAmount(stack.getAmount() - amountResponse);
             alchemistCauldronWrapper.saveTanks(contents);
         }
         return response;
@@ -162,9 +171,19 @@ public class AlchemistCauldronHandler {
     }
 
     static ItemStack drainWrapperToFillItem(AlchemistCauldronWrapper alchemistCauldronWrapper, ItemStack stack, Level level) {
+        return drainWrapperToFillItem(alchemistCauldronWrapper, stack, level, fluid -> true, true);
+    }
+
+    public static ItemStack fillItemWithCauldronRecipe(AlchemistCauldronWrapper alchemistCauldronWrapper, ItemStack stack,
+                                                       Level level, Predicate<FluidStack> fluidFilter) {
+        return drainWrapperToFillItem(alchemistCauldronWrapper, stack, level, fluidFilter, false);
+    }
+
+    private static ItemStack drainWrapperToFillItem(AlchemistCauldronWrapper alchemistCauldronWrapper, ItemStack stack,
+                                                     Level level, Predicate<FluidStack> fluidFilter, boolean includeFluidCapability) {
         for (int i = 0; i < alchemistCauldronWrapper.getFluidContents().length; i++) {
             var fluid = alchemistCauldronWrapper.getFluidContents()[i];
-            if (fluid.isEmpty()) continue;
+            if (fluid.isEmpty() || !fluidFilter.test(fluid)) continue;
             var input = new EmptyAlchemistCauldronRecipe.Input(stack.copyWithCount(1), fluid);
             var match = level.getRecipeManager().getRecipeFor(
                     RecipeRegistry.ALCHEMIST_CAULDRON_EMPTY_TYPE.get(), input, level);
@@ -179,12 +198,16 @@ public class AlchemistCauldronHandler {
                 if (filled.isEmpty()) continue;
                 amount = 250;
             } else {
+                if (!includeFluidCapability) continue;
                 var handler = stack.copyWithCount(1).getCapability(Capabilities.FluidHandler.ITEM);
                 if (handler == null) continue;
                 amount = handler.fill(fluid.copy(), IFluidHandler.FluidAction.EXECUTE);
                 filled = handler.getContainer();
             }
-            if (amount <= 0 || amount > fluid.getAmount()) return stack;
+            if (amount <= 0 || amount > fluid.getAmount()) {
+                if (!includeFluidCapability) continue;
+                return stack;
+            }
             alchemistCauldronWrapper.getFluidContents()[i] = fluid.copyWithAmount(fluid.getAmount() - amount);
             alchemistCauldronWrapper.saveTanks(alchemistCauldronWrapper.getFluidContents());
             return filled;

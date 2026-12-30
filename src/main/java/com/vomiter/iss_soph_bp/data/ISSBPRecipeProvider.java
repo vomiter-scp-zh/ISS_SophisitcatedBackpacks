@@ -24,5 +24,11 @@ public class ISSBPRecipeProvider extends RecipeProvider {
                 .requires(ItemRegistry.ALCHEMIST_CAULDRON_BLOCK_ITEM.get())
                 .unlockedBy("has_tank_upgrade", has(ModItems.TANK_UPGRADE.get()))
                 .save(output);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ISSBPItems.ALCHEMIST_PUMP_UPGRADE.get())
+                .requires(ModItems.ADVANCED_PUMP_UPGRADE.get())
+                .requires(ItemRegistry.ARCANE_ESSENCE.get(), 8)
+                .unlockedBy("has_advanced_pump_upgrade", has(ModItems.ADVANCED_PUMP_UPGRADE.get()))
+                .save(output);
     }
 }
