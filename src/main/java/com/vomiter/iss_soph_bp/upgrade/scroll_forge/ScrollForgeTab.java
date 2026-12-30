@@ -70,15 +70,19 @@ public class ScrollForgeTab extends UpgradeSettingsTab<ScrollForgeContainer> {
     private void openLargeResultSelector() {
         List<LargeResultSelector.ResultEntry> results = new ArrayList();
         var spells = getContainer().getUpgradeWrapper().generateSpellList();
+        int selected = -1;
         for (int i = 0; i < spells.size(); i++) {
             var spell = spells.get(i);
+            if (getContainer().getUpgradeWrapper().getSelected().equals(spell)){
+                selected = i;
+            }
             results.add(new LargeResultSelector.ResultEntry(i, getContainer().getUpgradeWrapper().createScroll(spell, minecraft.player), false));
         }
         this.screen.setModalOverlay(
                 new LargeResultSelector(
                         this.screen,
                         results,
-                        0,
+                        selected,
                         i -> {
                             var spell = spells.get(i);
                             var spellData = ISSHelper.getScrollSpell(getContainer().getUpgradeWrapper().createScroll(spell, minecraft.player));

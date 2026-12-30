@@ -19,5 +19,6 @@ public class ISSBPItemModelProvider extends ItemModelProvider {
         basicItem(ISSBPItems.ALCHEMIST_PUMP_UPGRADE.get());
         basicItem(ISSBPItems.INSCRIPTION_TABLE_UPGRADE.get());
         basicItem(ISSBPItems.ARCANE_ANVIL_UPGRADE.get());
+        basicItem(ISSBPItems.SCROLL_FORGE_UPGRADE.get());
     }
 }

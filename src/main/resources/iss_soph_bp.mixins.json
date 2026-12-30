@@ -8,7 +8,8 @@
     "PumpUpgradeWrapperMixin",
     "RenderInfoMixin",
     "TankRenderInfoMixin",
-    "TankUpgradeItemMixin"
+    "TankUpgradeItemMixin",
+    "client.LargeResultSelectorMixin"
   ],
   "client": [
     "client.BackpackBakedModelMixin",

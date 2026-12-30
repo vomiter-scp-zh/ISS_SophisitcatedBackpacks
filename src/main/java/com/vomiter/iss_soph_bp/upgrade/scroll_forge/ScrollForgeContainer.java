@@ -4,12 +4,14 @@ import com.vomiter.iss_soph_bp.ISSHelper;
 import com.vomiter.iss_soph_bp.registry.ISSBPDataComponents;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
-import io.redspace.ironsspellbooks.spells.NoneSpell;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.SlotSuppliedHandler;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeContainerBase;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeContainerType;
@@ -37,16 +39,17 @@ public class ScrollForgeContainer extends UpgradeContainerBase<ScrollForgeWrappe
 
             @Override
             public boolean mayPickup(@NotNull Player player) {
+                if (getItem().is(Items.BARRIER)) return false;
                 if (getItem().has(ISSBPDataComponents.SCROLL_FORGE_ERROR)){
                     return false;
                 }
                 var spellData = ISSHelper.getScrollSpell(getItem());
                 var spell = spellData.getSpell();
-                if (ISSHelper.isAvailableSpellForServer(spell) || spell.canBeCraftedBy(player)){
+                if (!ISSHelper.isAvailableSpellForServer(spell) || !spell.canBeCraftedBy(player)){
                     set(ItemStack.EMPTY);
                     return false;
                 }
-                if (!upgradeWrapper.canMakeScrollWithIngredients(spellData)) return false;
+                if (!getUpgradeWrapper().canMakeScrollWithIngredients(spellData)) return false;
                 return super.mayPickup(player);
             }
 
@@ -58,8 +61,8 @@ public class ScrollForgeContainer extends UpgradeContainerBase<ScrollForgeWrappe
             @Override
             public void onTake(@NotNull Player player, @NotNull ItemStack stack) {
                 super.onTake(player, stack);
-                for (int i = 0; i < upgradeWrapper.getIngredientInventory().getSlots(); i++) {
-                    upgradeWrapper.getIngredientInventory()
+                for (int i = 0; i < getUpgradeWrapper().getIngredientInventory().getSlots(); i++) {
+                    getUpgradeWrapper().getIngredientInventory()
                             .extractItem(i, 1, false);
                 }
                 refreshResult(player);
@@ -83,7 +86,7 @@ public class ScrollForgeContainer extends UpgradeContainerBase<ScrollForgeWrappe
     public void handlePacket(CompoundTag tag) {
         if (tag.contains("selectedSpell")) {
             var spell = SpellRegistry.getSpell(tag.getString("selectedSpell"));
-            if (ISSHelper.isAvailableSpellForServer(spell) || spell.canBeCraftedBy(player)){
+            if (!ISSHelper.isAvailableSpellForServer(spell) || !spell.canBeCraftedBy(player)){
                 selectSpell(SpellRegistry.none());
                 return;
             }
@@ -98,13 +101,21 @@ public class ScrollForgeContainer extends UpgradeContainerBase<ScrollForgeWrappe
 
     public void refreshResult(Player player){
         var spell = upgradeWrapper.getSelected();
-        if (ISSHelper.isAvailableSpellForServer(spell) || spell.canBeCraftedBy(player))
+        if (!ISSHelper.isAvailableSpellForServer(spell) || !spell.canBeCraftedBy(player))
             resultInventory.setItem(0, ItemStack.EMPTY);
-        else resultInventory.setItem(0, upgradeWrapper.createScroll(spell, player));
+        else if (getUpgradeWrapper().canMakeScrollWithIngredients(player)) resultInventory.setItem(0, upgradeWrapper.createScroll(spell, player));
+        else{
+            var forbidden = Items.BARRIER.getDefaultInstance();
+            forbidden.set(DataComponents.CUSTOM_NAME, Component.translatableWithFallback(
+                   "tooltip.iss_soph_bp.scroll_forge.uncraftable",
+                   "Ingredients provided does not match minimal requirement for this spell."
+            ));
+            resultInventory.setItem(0, forbidden);
+        }
     }
 
 
-    enum ActivityState {
+    public enum ErrorState {
         DISABLED,
         INK_ERROR,
         UNLEARNED_ERROR;

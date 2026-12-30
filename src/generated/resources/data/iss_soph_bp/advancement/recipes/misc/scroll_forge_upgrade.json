@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_scroll_forge": {
+      "conditions": {
+        "items": [
+          {
+            "items": "irons_spellbooks:scroll_forge"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "iss_soph_bp:scroll_forge_upgrade"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_scroll_forge"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "iss_soph_bp:scroll_forge_upgrade"
+    ]
+  }
+}

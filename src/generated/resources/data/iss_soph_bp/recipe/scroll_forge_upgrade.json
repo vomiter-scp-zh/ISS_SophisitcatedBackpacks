@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "sophisticatedbackpacks:upgrade_base"
+    },
+    {
+      "item": "irons_spellbooks:scroll_forge"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "iss_soph_bp:scroll_forge_upgrade"
+  }
+}

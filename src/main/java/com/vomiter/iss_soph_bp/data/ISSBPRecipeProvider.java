@@ -43,5 +43,12 @@ public class ISSBPRecipeProvider extends RecipeProvider {
                 .requires(ItemRegistry.ACANE_ANVIL_BLOCK_ITEM.get())
                 .unlockedBy("has_arcane_anvil", has(ItemRegistry.ACANE_ANVIL_BLOCK_ITEM.get()))
                 .save(output);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ISSBPItems.SCROLL_FORGE_UPGRADE.get())
+                .requires(ModItems.UPGRADE_BASE.get())
+                .requires(ItemRegistry.SCROLL_FORGE_BLOCK.get())
+                .unlockedBy("has_scroll_forge", has(ItemRegistry.SCROLL_FORGE_BLOCK.get()))
+                .save(output);
+
     }
 }

@@ -66,9 +66,9 @@ public final class ISSBPClientRegistry {
                     (container, position, screen) -> new ScrollForgeTab(
                             container, position, screen,
                             Component.translatableWithFallback(
-                                    "gui.iss_soph_bp.arcane_anvil", "Arcane Anvil"),
+                                    "gui.iss_soph_bp.scroll_forge", "Scroll Forge"),
                             Component.translatableWithFallback(
-                                    "gui.iss_soph_bp.arcane_anvil.tooltip", "Arcane Anvil")));
+                                    "gui.iss_soph_bp.scroll_forge.tooltip", "Scroll Forge")));
 
         });
     }
