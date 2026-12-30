@@ -42,7 +42,7 @@ public abstract class LargeResultSelectorMixin {
 
     @WrapMethod(method = "renderTooltip(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/item/ItemStack;II)V")
     private void iss$renderSpellTooltips(GuiGraphics guiGraphics, ItemStack itemStack, int mouseX, int mouseY, Operation<Void> original){
-        if (itemStack.is(ItemRegistry.SCROLL.get()) && !((Object)this instanceof ScrollForgeTab.ScrollSelector)){
+        if (itemStack.is(ItemRegistry.SCROLL.get()) && ((Object)this instanceof ScrollForgeTab.ScrollSelector)){
             var spell = ISSHelper.getScrollSpell(itemStack).getSpell();
             var name = spell.getDisplayName(Minecraft.getInstance().player);
             ArrayList<FormattedCharSequence> tooltip = new ArrayList<>();
@@ -70,7 +70,7 @@ public abstract class LargeResultSelectorMixin {
     private void issbp$renderSpellIcon(
             GuiGraphics guiGraphics, Minecraft minecraft, ItemStack stack, int xPosition, int yPosition, boolean renderOverlay, String countText, Operation<Void> original
     ) {
-        if (stack.is(ItemRegistry.SCROLL.get())&& !((Object)this instanceof ScrollForgeTab.ScrollSelector)) {
+        if (stack.is(ItemRegistry.SCROLL.get())&& ((Object)this instanceof ScrollForgeTab.ScrollSelector)) {
             if (stack.has(ISSBPDataComponents.SCROLL_FORGE_ERROR)){
                 guiGraphics.blit(
                         SpellRegistry.none().getSpellIconResource(),
