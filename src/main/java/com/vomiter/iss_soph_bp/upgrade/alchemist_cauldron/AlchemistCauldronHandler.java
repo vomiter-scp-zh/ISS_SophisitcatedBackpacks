@@ -66,13 +66,8 @@ public class AlchemistCauldronHandler {
         var drained = drainItemWithCauldronRecipe(alchemistCauldronWrapper, stack, level);
         if (drained == stack) drained = drainItemWithFluidCapability(alchemistCauldronWrapper, stack);
         if (drained == stack) return;
-
-        if (stack.getCount() == 1) {
-            alchemistCauldronWrapper.getInventory().setStackInSlot(alchemistCauldronWrapper.FLUID_INPUT, drained);
-        } else {
-            alchemistCauldronWrapper.getInventory().setStackInSlot(alchemistCauldronWrapper.FLUID_INPUT, stack.copyWithCount(stack.getCount() - 1));
-            if (!drained.isEmpty()) alchemistCauldronWrapper.outputItems.add(drained.copy());
-        }
+        alchemistCauldronWrapper.getInventory().setStackInSlot(alchemistCauldronWrapper.FLUID_INPUT, stack.copyWithCount(stack.getCount() - 1));
+        if (!drained.isEmpty()) alchemistCauldronWrapper.outputItems.add(drained.copy());
     }
 
     static ItemStack drainItemWithCauldronRecipe(AlchemistCauldronWrapper alchemistCauldronWrapper, ItemStack stack, Level level){
@@ -220,12 +215,8 @@ public class AlchemistCauldronHandler {
         if (stack.isEmpty()) return;
         var filled = drainWrapperToFillItem(alchemistCauldronWrapper, stack, level);
         if (filled == stack) return;
-        if (stack.getCount() == 1) {
-            alchemistCauldronWrapper.getInventory().setStackInSlot(alchemistCauldronWrapper.FLUID_OUTPUT, filled);
-        } else {
-            alchemistCauldronWrapper.getInventory().setStackInSlot(alchemistCauldronWrapper.FLUID_OUTPUT, stack.copyWithCount(stack.getCount() - 1));
-            if (!filled.isEmpty()) alchemistCauldronWrapper.outputItems.add(filled.copy());
-        }
+        alchemistCauldronWrapper.getInventory().setStackInSlot(alchemistCauldronWrapper.FLUID_OUTPUT, stack.copyWithCount(stack.getCount() - 1));
+        if (!filled.isEmpty()) alchemistCauldronWrapper.outputItems.add(filled.copy());
     }
 
     static boolean tryProcessAlchemistCauldronRecipe(AlchemistCauldronWrapper alchemistCauldronWrapper, Level level, boolean simulate) {
