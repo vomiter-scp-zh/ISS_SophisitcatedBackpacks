@@ -6,6 +6,8 @@ import com.vomiter.iss_soph_bp.upgrade.inscription_table.InscriptionTableContain
 import com.vomiter.iss_soph_bp.upgrade.inscription_table.InscriptionTableWrapper;
 import com.vomiter.iss_soph_bp.upgrade.arcane_anvil.ArcaneAnvilContainer;
 import com.vomiter.iss_soph_bp.upgrade.arcane_anvil.ArcaneAnvilWrapper;
+import com.vomiter.iss_soph_bp.upgrade.scroll_forge.ScrollForgeContainer;
+import com.vomiter.iss_soph_bp.upgrade.scroll_forge.ScrollForgeWrapper;
 import net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeContainerRegistry;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeContainerType;
@@ -15,6 +17,7 @@ public final class ISSBPContainers {
             new UpgradeContainerType<>(AlchemistCauldronContainer::new);
     public static final UpgradeContainerType<InscriptionTableWrapper, InscriptionTableContainer> INSCRIPTION_TABLE =
             new UpgradeContainerType<>(InscriptionTableContainer::new);
+    public static final UpgradeContainerType<ScrollForgeWrapper, ScrollForgeContainer> SCROLL_FORGE = new UpgradeContainerType<>(ScrollForgeContainer::new);
 
     public static final UpgradeContainerType<ArcaneAnvilWrapper, ArcaneAnvilContainer> ARCANE_ANVIL =
             new UpgradeContainerType<>(ArcaneAnvilContainer::new);
@@ -24,5 +27,6 @@ public final class ISSBPContainers {
         UpgradeContainerRegistry.register(ISSBPItems.ALCHEMIST_PUMP_UPGRADE.getId(), ModItems.ADVANCED_PUMP_TYPE);
         UpgradeContainerRegistry.register(ISSBPItems.INSCRIPTION_TABLE_UPGRADE.getId(), INSCRIPTION_TABLE);
         UpgradeContainerRegistry.register(ISSBPItems.ARCANE_ANVIL_UPGRADE.getId(), ARCANE_ANVIL);
+        UpgradeContainerRegistry.register(ISSBPItems.SCROLL_FORGE_UPGRADE.getId(), SCROLL_FORGE);
     }
 }

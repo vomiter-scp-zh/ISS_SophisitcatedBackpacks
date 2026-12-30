@@ -1,9 +1,9 @@
 package com.vomiter.iss_soph_bp.upgrade.inscription_table;
 
+import com.vomiter.iss_soph_bp.ISSHelper;
 import io.redspace.ironsspellbooks.api.spells.ISpellContainer;
 import io.redspace.ironsspellbooks.api.spells.SpellData;
 import io.redspace.ironsspellbooks.item.SpellBook;
-import io.redspace.ironsspellbooks.registries.ItemRegistry;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.ComponentItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
@@ -79,29 +79,6 @@ public class InscriptionTableWrapper extends UpgradeWrapperBase<InscriptionTable
                     && slot < container.getMaxSpellCount();
         }
 
-        private SpellData getScrollSpell(ItemStack stack) {
-            if (!stack.is(ItemRegistry.SCROLL.get())) {
-                return SpellData.EMPTY;
-            }
-
-            var container = ISpellContainer.get(stack);
-            return container == null
-                    ? SpellData.EMPTY
-                    : container.getSpellAtIndex(0);
-        }
-
-        private ItemStack createScroll(SpellData spellData) {
-            if (spellData == SpellData.EMPTY) {
-                return ItemStack.EMPTY;
-            }
-
-            ItemStack scroll = new ItemStack(ItemRegistry.SCROLL.get());
-            ISpellContainer.createScrollContainer(
-                    spellData.getSpell(), spellData.getLevel(), scroll
-            );
-            return scroll;
-        }
-
         private void saveBook(ItemStack spellBook, ISpellContainer container) {
             ISpellContainer.set(spellBook, container);
             bookInventory.setStackInSlot(0, spellBook);
@@ -116,12 +93,12 @@ public class InscriptionTableWrapper extends UpgradeWrapperBase<InscriptionTable
                 return ItemStack.EMPTY;
             }
 
-            return createScroll(container.getSpellAtIndex(slot));
+            return ISSHelper.createScroll(container.getSpellAtIndex(slot));
         }
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return getScrollSpell(stack) != SpellData.EMPTY;
+            return ISSHelper.getScrollSpell(stack) != SpellData.EMPTY;
         }
 
         @Override
@@ -151,14 +128,14 @@ public class InscriptionTableWrapper extends UpgradeWrapperBase<InscriptionTable
                 saveBook(spellBook, mutable.toImmutable());
             }
 
-            return createScroll(spellData);
+            return ISSHelper.createScroll(spellData);
         }
 
         @Override
         public @NotNull ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
             ItemStack spellBook = bookInventory.getStackInSlot(0);
             var container = ISpellContainer.get(spellBook);
-            SpellData spellData = getScrollSpell(stack);
+            SpellData spellData = ISSHelper.getScrollSpell(stack);
 
             if (!hasSpellSlot(container, slot)
                     || spellData == SpellData.EMPTY
@@ -193,7 +170,7 @@ public class InscriptionTableWrapper extends UpgradeWrapperBase<InscriptionTable
             }
 
             SpellData current = container.getSpellAtIndex(slot);
-            SpellData incoming = getScrollSpell(stack);
+            SpellData incoming = ISSHelper.getScrollSpell(stack);
 
             if (!stack.isEmpty() && (stack.getCount() != 1 || incoming == SpellData.EMPTY)) {
                 throw new IllegalArgumentException("Invalid Item Or Empty Spell");

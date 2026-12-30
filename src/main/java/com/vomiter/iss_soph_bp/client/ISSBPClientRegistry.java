@@ -9,6 +9,9 @@ import com.vomiter.iss_soph_bp.upgrade.inscription_table.InscriptionTableWrapper
 import com.vomiter.iss_soph_bp.upgrade.arcane_anvil.ArcaneAnvilContainer;
 import com.vomiter.iss_soph_bp.upgrade.arcane_anvil.ArcaneAnvilTab;
 import com.vomiter.iss_soph_bp.upgrade.arcane_anvil.ArcaneAnvilWrapper;
+import com.vomiter.iss_soph_bp.upgrade.scroll_forge.ScrollForgeContainer;
+import com.vomiter.iss_soph_bp.upgrade.scroll_forge.ScrollForgeTab;
+import com.vomiter.iss_soph_bp.upgrade.scroll_forge.ScrollForgeWrapper;
 import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -57,6 +60,16 @@ public final class ISSBPClientRegistry {
                                     "gui.iss_soph_bp.arcane_anvil", "Arcane Anvil"),
                             Component.translatableWithFallback(
                                     "gui.iss_soph_bp.arcane_anvil.tooltip", "Arcane Anvil")));
+
+            UpgradeGuiManager.<ScrollForgeWrapper, ScrollForgeContainer, ScrollForgeTab>registerTab(
+                    ISSBPContainers.SCROLL_FORGE,
+                    (container, position, screen) -> new ScrollForgeTab(
+                            container, position, screen,
+                            Component.translatableWithFallback(
+                                    "gui.iss_soph_bp.arcane_anvil", "Arcane Anvil"),
+                            Component.translatableWithFallback(
+                                    "gui.iss_soph_bp.arcane_anvil.tooltip", "Arcane Anvil")));
+
         });
     }
 }

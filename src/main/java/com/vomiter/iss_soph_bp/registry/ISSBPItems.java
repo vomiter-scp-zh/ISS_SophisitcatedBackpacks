@@ -5,6 +5,7 @@ import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.AlchemistCauldronItem;
 import com.vomiter.iss_soph_bp.upgrade.alchemist_pump.AlchemistPumpItem;
 import com.vomiter.iss_soph_bp.upgrade.inscription_table.InscriptionTableItem;
 import com.vomiter.iss_soph_bp.upgrade.arcane_anvil.ArcaneAnvilItem;
+import com.vomiter.iss_soph_bp.upgrade.scroll_forge.ScrollForgeItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -28,4 +29,9 @@ public class ISSBPItems {
     public static final DeferredHolder<Item, ArcaneAnvilItem> ARCANE_ANVIL_UPGRADE =
             ITEMS.register("arcane_anvil_upgrade", () -> new ArcaneAnvilItem(
                     Config.SERVER.maxUpgradesPerStorage));
+
+    public static final DeferredHolder<Item, ScrollForgeItem> SCROLL_FORGE_UPGRADE =
+            ITEMS.register("scroll_forge_upgrade", () -> new ScrollForgeItem(
+                    Config.SERVER.maxUpgradesPerStorage));
+
 }

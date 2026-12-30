@@ -29,6 +29,7 @@ public class ISSBPItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
                 .add(ISSBPItems.ALCHEMIST_CAULDRON_UPGRADE.get())
                 .add(ISSBPItems.ALCHEMIST_PUMP_UPGRADE.get())
                 .add(ISSBPItems.INSCRIPTION_TABLE_UPGRADE.get())
-                .add(ISSBPItems.ARCANE_ANVIL_UPGRADE.get());
+                .add(ISSBPItems.ARCANE_ANVIL_UPGRADE.get())
+                .add(ISSBPItems.SCROLL_FORGE_UPGRADE.get());
     }
 }

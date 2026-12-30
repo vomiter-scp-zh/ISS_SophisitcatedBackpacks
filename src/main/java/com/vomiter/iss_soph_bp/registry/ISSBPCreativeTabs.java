@@ -21,6 +21,7 @@ public class ISSBPCreativeTabs {
                         output.accept(ISSBPItems.ALCHEMIST_PUMP_UPGRADE.get());
                         output.accept(ISSBPItems.INSCRIPTION_TABLE_UPGRADE.get());
                         output.accept(ISSBPItems.ARCANE_ANVIL_UPGRADE.get());
+                        output.accept(ISSBPItems.SCROLL_FORGE_UPGRADE.get());
                     })
                     .build());
 }
