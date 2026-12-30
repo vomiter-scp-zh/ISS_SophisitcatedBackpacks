@@ -28,7 +28,6 @@ public class ScrollForgeWrapper extends UpgradeWrapperBase<ScrollForgeWrapper, S
 
     private AbstractSpell selected = SpellRegistry.none();
     private final ScrollForgeInventory ingredientInventory;
-    private final ResultContainer resultInventory = new ResultContainer();
 
     public ScrollForgeWrapper(IStorageWrapper storageWrapper, ItemStack upgrade, Consumer<ItemStack> upgradeSaveHandler) {
         super(storageWrapper, upgrade, upgradeSaveHandler);
@@ -45,7 +44,7 @@ public class ScrollForgeWrapper extends UpgradeWrapperBase<ScrollForgeWrapper, S
     public boolean canMakeScrollWithIngredients(SpellData data){
         var spell = data.getSpell();
         var spellLevel = data.getLevel();
-        if (spell.getRarity(spellLevel) != getInkRarity()) return false;
+        if (getInkRarity() == null || spell.getMinLevelForRarity(getInkRarity()) == spellLevel) return false;
         if (!spell.getSchoolType().isFocus(getIngredientInventory().getStackInSlot(ScrollForgeInventory.FOCUS_SLOT))) return false;
         if (getIngredientInventory().getStackInSlot(ScrollForgeInventory.PAPER_SLOT).isEmpty()) return false;
         return true;
@@ -106,18 +105,6 @@ public class ScrollForgeWrapper extends UpgradeWrapperBase<ScrollForgeWrapper, S
         return availableSpells;
     }
 
-    public ResultContainer getResultInventory() {
-        return resultInventory;
-    }
-
-    public void refreshResult(Player player){
-        var spell = getSelected();
-        if (spell instanceof NoneSpell || !spell.canBeCraftedBy(player) || !spell.isEnabled())
-            resultInventory.setItem(0, ItemStack.EMPTY);
-        else resultInventory.setItem(0, createScroll(spell));
-    }
-
-
     public class ScrollForgeInventory extends StatefulComponentItemHandler {
         static int INK_SLOT = 0;
         static int PAPER_SLOT = 1;
@@ -140,9 +127,6 @@ public class ScrollForgeWrapper extends UpgradeWrapperBase<ScrollForgeWrapper, S
         protected void onContentsChanged(int slot, ItemStack oldStack, ItemStack newStack) {
             super.onContentsChanged(slot, oldStack, newStack);
             ScrollForgeWrapper.this.save();
-            if (!canMakeScrollWithIngredients(ISSHelper.getScrollSpell(resultInventory.getItem(0)))){
-                resultInventory.setItem(0, ItemStack.EMPTY);
-            }
         }
     }
 

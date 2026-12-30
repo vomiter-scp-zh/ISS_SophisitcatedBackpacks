@@ -1,11 +1,18 @@
 package com.vomiter.iss_soph_bp;
 
+import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.spells.ISpellContainer;
 import io.redspace.ironsspellbooks.api.spells.SpellData;
 import io.redspace.ironsspellbooks.registries.ItemRegistry;
+import io.redspace.ironsspellbooks.spells.NoneSpell;
 import net.minecraft.world.item.ItemStack;
 
 public class ISSHelper {
+
+    public static boolean isAvailableSpellForServer(AbstractSpell spell){
+        return !(spell instanceof NoneSpell) && spell.isEnabled();
+    }
+
     public static ItemStack createScroll(SpellData spellData) {
         if (spellData == SpellData.EMPTY) {
             return ItemStack.EMPTY;

@@ -83,7 +83,7 @@ public class ScrollForgeTab extends UpgradeSettingsTab<ScrollForgeContainer> {
                             var spell = spells.get(i);
                             var spellData = ISSHelper.getScrollSpell(getContainer().getUpgradeWrapper().createScroll(spell, minecraft.player));
                             boolean canMake = getContainer().getUpgradeWrapper().canMakeScrollWithIngredients(spellData);
-                            if (canMake) getContainer().selectSpell(spells.get(i)); else getContainer().selectSpell(SpellRegistry.none());
+                            if (canMake) getContainer().selectSpell(spells.get(i));
                         },
                         SoundEvents.UI_STONECUTTER_SELECT_RECIPE
                 )

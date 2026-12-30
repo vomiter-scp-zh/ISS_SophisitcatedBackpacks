@@ -16,6 +16,8 @@ import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeContainerType;
 import org.jetbrains.annotations.NotNull;
 
 public class ScrollForgeContainer extends UpgradeContainerBase<ScrollForgeWrapper, ScrollForgeContainer> {
+    private final ResultContainer resultInventory = new ResultContainer();
+
     public ScrollForgeContainer(Player player, int upgradeContainerId, ScrollForgeWrapper upgradeWrapper, UpgradeContainerType<ScrollForgeWrapper, ScrollForgeContainer> type) {
         super(player, upgradeContainerId, upgradeWrapper, type);
         for (int i = 0; i < upgradeWrapper.getIngredientInventory().getSlots(); i++) {
@@ -23,9 +25,15 @@ public class ScrollForgeContainer extends UpgradeContainerBase<ScrollForgeWrappe
                     supplyFromWrapper(ScrollForgeWrapper::getIngredientInventory),
                     i,
                     -100, -100
-            ));
+            ){
+                @Override
+                public void setChanged() {
+                    super.setChanged();
+                    refreshResult(player);
+                }
+            });
         }
-        slots.add(new Slot(upgradeWrapper.getResultInventory(), 0, -100, -100){
+        slots.add(new Slot(resultInventory, 0, -100, -100){
 
             @Override
             public boolean mayPickup(@NotNull Player player) {
@@ -34,7 +42,7 @@ public class ScrollForgeContainer extends UpgradeContainerBase<ScrollForgeWrappe
                 }
                 var spellData = ISSHelper.getScrollSpell(getItem());
                 var spell = spellData.getSpell();
-                if (spell instanceof NoneSpell || !spell.canBeCraftedBy(player) || !spell.isEnabled()){
+                if (ISSHelper.isAvailableSpellForServer(spell) || spell.canBeCraftedBy(player)){
                     set(ItemStack.EMPTY);
                     return false;
                 }
@@ -54,16 +62,16 @@ public class ScrollForgeContainer extends UpgradeContainerBase<ScrollForgeWrappe
                     upgradeWrapper.getIngredientInventory()
                             .extractItem(i, 1, false);
                 }
-                upgradeWrapper.refreshResult(player);
+                refreshResult(player);
             }
         });
 
-        upgradeWrapper.refreshResult(player);
+        refreshResult(player);
     }
 
     public void selectSpell(AbstractSpell spell) {
         upgradeWrapper.setSelected(spell);
-        upgradeWrapper.refreshResult(player);
+        refreshResult(player);
         sendDataToServer(() -> {
             CompoundTag tag = new CompoundTag();
             tag.putString("selectedSpell", spell.getSpellId());
@@ -75,13 +83,26 @@ public class ScrollForgeContainer extends UpgradeContainerBase<ScrollForgeWrappe
     public void handlePacket(CompoundTag tag) {
         if (tag.contains("selectedSpell")) {
             var spell = SpellRegistry.getSpell(tag.getString("selectedSpell"));
-            if (spell instanceof NoneSpell || !spell.canBeCraftedBy(player) || !spell.isEnabled()){
+            if (ISSHelper.isAvailableSpellForServer(spell) || spell.canBeCraftedBy(player)){
                 selectSpell(SpellRegistry.none());
                 return;
             }
             selectSpell(spell);
         }
     }
+
+    @Override
+    public void refreshRecipeResult() {
+        super.refreshRecipeResult();
+    }
+
+    public void refreshResult(Player player){
+        var spell = upgradeWrapper.getSelected();
+        if (ISSHelper.isAvailableSpellForServer(spell) || spell.canBeCraftedBy(player))
+            resultInventory.setItem(0, ItemStack.EMPTY);
+        else resultInventory.setItem(0, upgradeWrapper.createScroll(spell, player));
+    }
+
 
     enum ActivityState {
         DISABLED,
