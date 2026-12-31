@@ -165,7 +165,7 @@ public class AlchemistCauldronWrapper extends UpgradeWrapperBase<AlchemistCauldr
         public int getTankCapacity(int i) {
             int total = AlchemistCauldronWrapper.this.getCapacity(AlchemistCauldronWrapper.this.getStorageWrapper());
             for (int i1 = 0; i1 < fluidContents.length; i1++) {
-                if (i != i1) total -= fluidContents[i].getAmount();
+                if (i != i1) total -= fluidContents[i1].getAmount();
             }
             return total;
         }
