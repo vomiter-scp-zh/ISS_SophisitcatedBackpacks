@@ -2,11 +2,11 @@ package com.vomiter.iss_soph_bp.upgrade.scroll_forge;
 
 import com.vomiter.iss_soph_bp.ISSHelper;
 import com.vomiter.iss_soph_bp.registry.ISSBPDataComponents;
-import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
-import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
-import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
-import io.redspace.ironsspellbooks.api.spells.SpellData;
-import io.redspace.ironsspellbooks.api.spells.SpellRarity;
+import io.redspace.ironsspellbooks.registries.SchoolRegistry;
+import io.redspace.ironsspellbooks.registries.SpellRegistry;
+import io.redspace.ironsspellbooks.spells.AbstractSpell;
+import io.redspace.skillcasting.skill.SkillData;
+import io.redspace.ironsspellbooks.spells.SpellRarity;
 import io.redspace.ironsspellbooks.item.InkItem;
 import io.redspace.ironsspellbooks.util.ModTags;
 import net.minecraft.world.entity.player.Player;
@@ -17,6 +17,7 @@ import net.p3pp3rf1y.sophisticatedcore.init.ModCoreDataComponents;
 import net.p3pp3rf1y.sophisticatedcore.inventory.StatefulComponentItemHandler;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeWrapperBase;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +25,7 @@ import java.util.function.Consumer;
 
 public class ScrollForgeWrapper extends UpgradeWrapperBase<ScrollForgeWrapper, ScrollForgeItem> {
 
-    private AbstractSpell selected = SpellRegistry.none();
+    private AbstractSpell selected;
     private final ScrollForgeInventory ingredientInventory;
 
     public ScrollForgeWrapper(IStorageWrapper storageWrapper, ItemStack upgrade, Consumer<ItemStack> upgradeSaveHandler) {
@@ -35,6 +36,7 @@ public class ScrollForgeWrapper extends UpgradeWrapperBase<ScrollForgeWrapper, S
         ingredientInventory = new ScrollForgeInventory();
     }
 
+    @Nullable
     public AbstractSpell getSelected() {
         return selected;
     }
@@ -43,8 +45,8 @@ public class ScrollForgeWrapper extends UpgradeWrapperBase<ScrollForgeWrapper, S
         return canMakeScrollWithIngredients(ISSHelper.getScrollSpell(createScroll(getSelected(), player)));
     }
 
-    public boolean canMakeScrollWithIngredients(SpellData data){
-        var spell = data.getSpell();
+    public boolean canMakeScrollWithIngredients(@Nullable SkillData data){
+        if (data == null || !(data.getSkill() instanceof AbstractSpell spell)) return false;
         var spellLevel = data.getLevel();
         if (getInkRarity() == null
                 || spellLevel <= 0
@@ -55,34 +57,38 @@ public class ScrollForgeWrapper extends UpgradeWrapperBase<ScrollForgeWrapper, S
         return true;
     }
 
-    public ItemStack createScroll(AbstractSpell spell, Player player){
+    public ItemStack createScroll(@Nullable AbstractSpell spell, Player player){
         var scroll = createScroll(spell);
-        if (!spell.canBeCraftedBy(player) && spell.isEnabled()){
+        if (!scroll.isEmpty() && !spell.canBeCraftedBy(player) && spell.isEnabled()){
             scroll.set(ISSBPDataComponents.SCROLL_FORGE_ERROR, ScrollForgeContainer.ErrorState.UNLEARNED_ERROR.name());
         }
         return scroll;
     }
 
-    public ItemStack createScroll(AbstractSpell spell){
-        if (!spell.allowCrafting()){
+    public ItemStack createScroll(@Nullable AbstractSpell spell){
+        if (spell == null || !spell.allowCrafting()){
             return ItemStack.EMPTY;
         }
         if (!spell.isEnabled()){
-            var erroredScroll = ISSHelper.createScroll(new SpellData(spell, spell.getMinLevel()));
+            var erroredScroll = ISSHelper.createScroll(new SkillData(spell, spell.getMinLevel()));
             erroredScroll.set(ISSBPDataComponents.SCROLL_FORGE_ERROR, ScrollForgeContainer.ErrorState.DISABLED.name());
             return erroredScroll;
         }
         if (getInkRarity() == null || spell.getMinLevelForRarity(getInkRarity()) <= 0){
-            var erroredScroll = ISSHelper.createScroll(new SpellData(spell, spell.getMinLevel()));
+            var erroredScroll = ISSHelper.createScroll(new SkillData(spell, spell.getMinLevel()));
             erroredScroll.set(ISSBPDataComponents.SCROLL_FORGE_ERROR, ScrollForgeContainer.ErrorState.INK_ERROR.name());
             return erroredScroll;
         }
-        return ISSHelper.createScroll(new SpellData(spell, spell.getMinLevelForRarity(getInkRarity())));
+        return ISSHelper.createScroll(new SkillData(spell, spell.getMinLevelForRarity(getInkRarity())));
     }
 
-    public void setSelected(AbstractSpell selected) {
+    public void setSelected(@Nullable AbstractSpell selected) {
         this.selected = selected;
-        upgrade.set(ISSBPDataComponents.SCROLL_FORGE_SELECT, selected.getSpellResource());
+        if (selected == null) {
+            upgrade.remove(ISSBPDataComponents.SCROLL_FORGE_SELECT);
+        } else {
+            upgrade.set(ISSBPDataComponents.SCROLL_FORGE_SELECT, selected.getSkillId());
+        }
         save();
     }
 

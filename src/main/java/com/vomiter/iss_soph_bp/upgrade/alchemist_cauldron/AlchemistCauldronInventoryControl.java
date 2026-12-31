@@ -13,13 +13,12 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.StorageScreenBase;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.UpgradeInventoryControlBase;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.utils.*;
-import net.p3pp3rf1y.sophisticatedcore.upgrades.tank.TankInventoryControl;
 import net.p3pp3rf1y.sophisticatedcore.util.FluidTooltipHelper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.IntStream;
 
 public class AlchemistCauldronInventoryControl extends UpgradeInventoryControlBase {
 
@@ -45,19 +44,19 @@ public class AlchemistCauldronInventoryControl extends UpgradeInventoryControlBa
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
         //draw empty
         renderBackground(guiGraphics);
         renderFluid(guiGraphics);
         renderGlassOverlay(guiGraphics);
     }
 
-    public void renderTooltip(StorageScreenBase<?> screen, GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    public void renderTooltip(StorageScreenBase<?> screen, @NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
 
         int screenX = screen.getGuiLeft() + this.pos.x() + 10;
         int screenY = screen.getGuiTop() + this.pos.y() + 1;
         if (mouseX >= screenX && mouseX < screenX + 16 && mouseY >= screenY && mouseY < screenY + this.height - 2) {
-            List<Component> tooltip = new ArrayList();
+            List<Component> tooltip = new ArrayList<>();
             boolean allEmpty = true;
             int total = 0;
             for (FluidStack fluidContent : container.getFluidContents()) {

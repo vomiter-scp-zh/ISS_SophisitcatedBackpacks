@@ -2,10 +2,11 @@ package com.vomiter.iss_soph_bp.upgrade.scroll_forge;
 
 import com.vomiter.iss_soph_bp.ISSHelper;
 import com.vomiter.iss_soph_bp.registry.ISSBPDataComponents;
-import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
-import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
+import io.redspace.ironsspellbooks.registries.SpellRegistry;
+import io.redspace.ironsspellbooks.spells.AbstractSpell;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ResultContainer;
@@ -16,6 +17,7 @@ import net.p3pp3rf1y.sophisticatedcore.common.gui.SlotSuppliedHandler;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeContainerBase;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeContainerType;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public class ScrollForgeContainer extends UpgradeContainerBase<ScrollForgeWrapper, ScrollForgeContainer> {
     private final ResultContainer resultInventory = new ResultContainer();
@@ -44,8 +46,8 @@ public class ScrollForgeContainer extends UpgradeContainerBase<ScrollForgeWrappe
                     return false;
                 }
                 var spellData = ISSHelper.getScrollSpell(getItem());
-                var spell = spellData.getSpell();
-                if (!ISSHelper.isCraftableSpellForServer(spell) || !spell.canBeCraftedBy(player)){
+                if (spellData == null || !(spellData.getSkill() instanceof AbstractSpell spell)
+                        || !ISSHelper.isCraftableSpellForServer(spell) || !spell.canBeCraftedBy(player)){
                     set(ItemStack.EMPTY);
                     return false;
                 }
@@ -72,12 +74,12 @@ public class ScrollForgeContainer extends UpgradeContainerBase<ScrollForgeWrappe
         refreshResult(player);
     }
 
-    public void selectSpell(AbstractSpell spell) {
+    public void selectSpell(@Nullable AbstractSpell spell) {
         upgradeWrapper.setSelected(spell);
         refreshResult(player);
         sendDataToServer(() -> {
             CompoundTag tag = new CompoundTag();
-            tag.putString("selectedSpell", spell.getSpellId());
+            tag.putString("selectedSpell", spell == null ? "" : spell.getSkillId().toString());
             return tag;
         });
     }
@@ -85,9 +87,10 @@ public class ScrollForgeContainer extends UpgradeContainerBase<ScrollForgeWrappe
     @Override
     public void handlePacket(CompoundTag tag) {
         if (tag.contains("selectedSpell")) {
-            var spell = SpellRegistry.getSpell(tag.getString("selectedSpell"));
+            var id = ResourceLocation.tryParse(tag.getString("selectedSpell"));
+            var spell = id == null ? null : SpellRegistry.getSpell(id);
             if (!ISSHelper.isCraftableSpellForServer(spell) || !spell.canBeCraftedBy(player)){
-                selectSpell(SpellRegistry.none());
+                selectSpell(null);
                 return;
             }
             selectSpell(spell);

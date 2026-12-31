@@ -89,11 +89,12 @@ configurations {
 dependencies {
     implementation "curse.maven:sophisticated-backpacks-422301:10646142"
     implementation "curse.maven:sophisticated-core-618298:10659179"
-    implementation "curse.maven:irons-spells-n-spellbooks-855414:10427295"
+    implementation "curse.maven:irons-spells-n-spellbooks-855414:10753741"
+    implementation "curse.maven:skillcasting-1889714:10753572"
     compileOnly 'curse.maven:geckolib-388172:9939003'
     runtimeOnly 'curse.maven:geckolib-388172:9939003'
-    runtimeOnly 'curse.maven:playeranimator-658587:6024462'
-    runtimeOnly 'curse.maven:irons-lib-1492763:9687938'
+    runtimeOnly 'curse.maven:playeranimator-658587:7389814'
+    runtimeOnly 'curse.maven:irons-lib-1492763:10754008'
     runtimeOnly 'curse.maven:cobweb-968456:7186943'
     implementation 'curse.maven:curios-309927:9806453'
 

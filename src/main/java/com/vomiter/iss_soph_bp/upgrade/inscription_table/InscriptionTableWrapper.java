@@ -1,8 +1,9 @@
 package com.vomiter.iss_soph_bp.upgrade.inscription_table;
 
 import com.vomiter.iss_soph_bp.ISSHelper;
-import io.redspace.ironsspellbooks.api.spells.ISpellContainer;
-import io.redspace.ironsspellbooks.api.spells.SpellData;
+import io.redspace.ironsspellbooks.item.spell_containers.SpellbookContainer;
+import io.redspace.ironsspellbooks.item.spell_containers.SpellbookSkillContainer;
+import io.redspace.skillcasting.skill.SkillData;
 import io.redspace.ironsspellbooks.item.SpellBook;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.ComponentItemHandler;
@@ -72,33 +73,33 @@ public class InscriptionTableWrapper extends UpgradeWrapperBase<InscriptionTable
             return 1;
         }
 
-        private boolean hasSpellSlot(ISpellContainer container, int slot) {
+        private boolean hasSpellSlot(SpellbookSkillContainer container, int slot) {
             return container != null
                     && slot >= 0
                     && slot < getSlots()
-                    && slot < container.getMaxSpellCount();
+                    && slot < container.getMaxSkillCount();
         }
 
-        private void saveBook(ItemStack spellBook, ISpellContainer container) {
-            ISpellContainer.set(spellBook, container);
+        private void saveBook(ItemStack spellBook, SpellbookSkillContainer container) {
+            SpellbookContainer.set(spellBook, container);
             bookInventory.setStackInSlot(0, spellBook);
         }
 
         @Override
         public @NotNull ItemStack getStackInSlot(int slot) {
             ItemStack spellBook = bookInventory.getStackInSlot(0);
-            var container = ISpellContainer.get(spellBook);
+            var container = SpellbookContainer.get(spellBook);
 
             if (!hasSpellSlot(container, slot)) {
                 return ItemStack.EMPTY;
             }
 
-            return ISSHelper.createScroll(container.getSpellAtIndex(slot));
+            return ISSHelper.createScroll(container.getSkillAtIndex(slot));
         }
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return ISSHelper.getScrollSpell(stack) != SpellData.EMPTY;
+            return ISSHelper.getScrollSpell(stack) != null;
         }
 
         @Override
@@ -108,19 +109,19 @@ public class InscriptionTableWrapper extends UpgradeWrapperBase<InscriptionTable
             }
 
             ItemStack spellBook = bookInventory.getStackInSlot(0);
-            var container = ISpellContainer.get(spellBook);
+            var container = SpellbookContainer.get(spellBook);
 
             if (!hasSpellSlot(container, slot)) {
                 return ItemStack.EMPTY;
             }
 
-            SpellData spellData = container.getSpellAtIndex(slot);
-            if (spellData == SpellData.EMPTY || !spellData.canRemove()) {
+            SkillData spellData = container.getSkillAtIndex(slot);
+            if (spellData == null || !spellData.canRemove()) {
                 return ItemStack.EMPTY;
             }
 
             var mutable = container.mutableCopy();
-            if (!mutable.removeSpellAtIndex(slot)) {
+            if (!mutable.removeSkillAtIndex(slot)) {
                 return ItemStack.EMPTY;
             }
 
@@ -134,18 +135,18 @@ public class InscriptionTableWrapper extends UpgradeWrapperBase<InscriptionTable
         @Override
         public @NotNull ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
             ItemStack spellBook = bookInventory.getStackInSlot(0);
-            var container = ISpellContainer.get(spellBook);
-            SpellData spellData = ISSHelper.getScrollSpell(stack);
+            var container = SpellbookContainer.get(spellBook);
+            SkillData spellData = ISSHelper.getScrollSpell(stack);
 
             if (!hasSpellSlot(container, slot)
-                    || spellData == SpellData.EMPTY
-                    || container.getSpellAtIndex(slot) != SpellData.EMPTY) {
+                    || spellData == null
+                    || container.getSkillAtIndex(slot) != null) {
                 return stack;
             }
 
             var mutable = container.mutableCopy();
-            if (!mutable.addSpellAtIndex(
-                    spellData.getSpell(), spellData.getLevel(), slot, false
+            if (!mutable.setSkillAtIndex(
+                    new SkillData(spellData.getHolder(), spellData.getLevel(), false), slot
             )) {
                 return stack;
             }
@@ -160,7 +161,7 @@ public class InscriptionTableWrapper extends UpgradeWrapperBase<InscriptionTable
         @Override
         public void setStackInSlot(int slot, ItemStack stack) {
             ItemStack spellBook = bookInventory.getStackInSlot(0);
-            var container = ISpellContainer.get(spellBook);
+            var container = SpellbookContainer.get(spellBook);
 
             if (!hasSpellSlot(container, slot)) {
                 if (stack.isEmpty()) {
@@ -169,31 +170,31 @@ public class InscriptionTableWrapper extends UpgradeWrapperBase<InscriptionTable
                 throw new IllegalArgumentException("Unavailable spell slot");
             }
 
-            SpellData current = container.getSpellAtIndex(slot);
-            SpellData incoming = ISSHelper.getScrollSpell(stack);
+            SkillData current = container.getSkillAtIndex(slot);
+            SkillData incoming = ISSHelper.getScrollSpell(stack);
 
-            if (!stack.isEmpty() && (stack.getCount() != 1 || incoming == SpellData.EMPTY)) {
+            if (!stack.isEmpty() && (stack.getCount() != 1 || incoming == null)) {
                 throw new IllegalArgumentException("Invalid Item Or Empty Spell");
             }
 
             if (current == incoming
-                    || (current != SpellData.EMPTY
-                    && incoming != SpellData.EMPTY
-                    && current.getSpell() == incoming.getSpell()
+                    || (current != null
+                    && incoming != null
+                    && current.getHolder().equals(incoming.getHolder())
                     && current.getLevel() == incoming.getLevel())) {
                 return;
             }
 
             var mutable = container.mutableCopy();
 
-            if (current != SpellData.EMPTY
-                    && (!current.canRemove() || !mutable.removeSpellAtIndex(slot))) {
+            if (current != null
+                    && (!current.canRemove() || !mutable.removeSkillAtIndex(slot))) {
                 throw new IllegalStateException("Cannot remove spell");
             }
 
-            if (incoming != SpellData.EMPTY
-                    && !mutable.addSpellAtIndex(
-                    incoming.getSpell(), incoming.getLevel(), slot, false
+            if (incoming != null
+                    && !mutable.setSkillAtIndex(
+                    new SkillData(incoming.getHolder(), incoming.getLevel(), false), slot
             )) {
                 throw new IllegalStateException("Cannot insert spell");
             }

@@ -8,9 +8,7 @@ import com.vomiter.iss_soph_bp.ISSHelper;
 import com.vomiter.iss_soph_bp.registry.ISSBPDataComponents;
 import com.vomiter.iss_soph_bp.upgrade.scroll_forge.ScrollForgeContainer;
 import com.vomiter.iss_soph_bp.upgrade.scroll_forge.ScrollForgeTab;
-import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
-import io.redspace.ironsspellbooks.api.spells.ISpellContainer;
-import io.redspace.ironsspellbooks.api.spells.SpellData;
+import io.redspace.ironsspellbooks.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.gui.scroll_forge.ScrollForgeScreen;
 import io.redspace.ironsspellbooks.registries.ItemRegistry;
 import io.redspace.ironsspellbooks.util.TooltipsUtils;
@@ -19,6 +17,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.StorageScreenBase;
@@ -43,7 +42,11 @@ public abstract class LargeResultSelectorMixin {
     @WrapMethod(method = "renderTooltip(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/item/ItemStack;II)V")
     private void iss$renderSpellTooltips(GuiGraphics guiGraphics, ItemStack itemStack, int mouseX, int mouseY, Operation<Void> original){
         if (itemStack.is(ItemRegistry.SCROLL.get()) && ((Object)this instanceof ScrollForgeTab.ScrollSelector)){
-            var spell = ISSHelper.getScrollSpell(itemStack).getSpell();
+            var spellData = ISSHelper.getScrollSpell(itemStack);
+            if (spellData == null || !(spellData.getSkill() instanceof AbstractSpell spell)) {
+                original.call(guiGraphics, itemStack, mouseX, mouseY);
+                return;
+            }
             var name = spell.getDisplayName(Minecraft.getInstance().player);
             ArrayList<FormattedCharSequence> tooltip = new ArrayList<>();
             if (itemStack.has(ISSBPDataComponents.SCROLL_FORGE_ERROR)){
@@ -73,22 +76,19 @@ public abstract class LargeResultSelectorMixin {
         if (stack.is(ItemRegistry.SCROLL.get())&& ((Object)this instanceof ScrollForgeTab.ScrollSelector)) {
             if (stack.has(ISSBPDataComponents.SCROLL_FORGE_ERROR)){
                 guiGraphics.blit(
-                        SpellRegistry.none().getSpellIconResource(),
+                        ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "textures/gui/spell_icons/none.png"),
                         xPosition, yPosition, 0, 0, 16, 16, 16, 16
                 );
                 return;
             }
 
-            var container = ISpellContainer.get(stack);
-            if (container != null) {
-                var spellData = container.getSpellAtIndex(0);
-                if (spellData != SpellData.EMPTY) {
-                    guiGraphics.blit(
-                        spellData.getSpell().getSpellIconResource(),
+            var spellData = ISSHelper.getScrollSpell(stack);
+            if (spellData != null) {
+                guiGraphics.blit(
+                        spellData.getSkill().getIconLocation(),
                         xPosition, yPosition, 0, 0, 16, 16, 16, 16
-                    );
-                    return;
-                }
+                );
+                return;
             }
         }
         original.call(guiGraphics, minecraft, stack, xPosition, yPosition,

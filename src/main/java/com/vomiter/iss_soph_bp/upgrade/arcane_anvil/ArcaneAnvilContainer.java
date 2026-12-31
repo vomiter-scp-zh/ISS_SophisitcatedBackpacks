@@ -1,7 +1,5 @@
 package com.vomiter.iss_soph_bp.upgrade.arcane_anvil;
 
-import io.redspace.ironsspellbooks.api.spells.ISpellContainer;
-import io.redspace.ironsspellbooks.api.spells.SpellData;
 import io.redspace.ironsspellbooks.gui.arcane_anvil.ArcaneAnvilMenu;
 import io.redspace.ironsspellbooks.item.Scroll;
 import net.minecraft.core.BlockPos;

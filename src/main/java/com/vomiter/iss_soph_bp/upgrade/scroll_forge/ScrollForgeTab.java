@@ -74,7 +74,7 @@ public class ScrollForgeTab extends UpgradeSettingsTab<ScrollForgeContainer> {
         int selected = -1;
         for (int i = 0; i < spells.size(); i++) {
             var spell = spells.get(i);
-            if (getContainer().getUpgradeWrapper().getSelected().equals(spell)){
+            if (spell.equals(getContainer().getUpgradeWrapper().getSelected())){
                 selected = i;
             }
             results.add(new LargeResultSelector.ResultEntry(i, getContainer().getUpgradeWrapper().createScroll(spell, minecraft.player), false));

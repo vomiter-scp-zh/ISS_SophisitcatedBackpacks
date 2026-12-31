@@ -1,12 +1,15 @@
 package com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron;
 
 import io.redspace.ironsspellbooks.particle.CauldronParticleOptions;
-import io.redspace.ironsspellbooks.registries.FluidRegistry;
 import io.redspace.ironsspellbooks.registries.ParticleRegistry;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
@@ -26,6 +29,7 @@ public class AlchemistCauldronParticleHelper {
     private static final double TANK_BOTTOM = 1.5 / 16;
     private static final double TANK_HEIGHT = 6.0 / 16;
     private static final Map<LivingEntity, Long> LAST_WORN_TICK = new WeakHashMap<>();
+    private static final Map<TextureAtlasSprite, Integer> SPRITE_AVERAGE_COLORS = new WeakHashMap<>();
 
     public static void spawnBlockParticles(Level level, BlockPos pos, Direction facing, RenderInfo renderInfo) {
         for (var entry : renderInfo.getTankRenderInfos().entrySet()) {
@@ -111,11 +115,36 @@ public class AlchemistCauldronParticleHelper {
     }
 
     private static int getFluidTintColor(Level level, BlockPos pos, FluidStack fluid) {
-        // AlchemistCauldronTile#getFluidTintColor
-        if (fluid.is(FluidRegistry.BLOOD.get())) return 0x570001;
         IClientFluidTypeExtensions clientFluid = IClientFluidTypeExtensions.of(fluid.getFluid());
-        return clientFluid.getTintColor(fluid)
-                & clientFluid.getTintColor(fluid.getFluid().defaultFluidState(), level, pos);
+        var state = fluid.getFluid().defaultFluidState();
+        int tint = fluid.isComponentsPatchEmpty()
+                ? clientFluid.getTintColor(state, level, pos)
+                : clientFluid.getTintColor(fluid);
+        var texture = clientFluid.getStillTexture(state, level, pos);
+        var sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(texture);
+        int spriteColor = SPRITE_AVERAGE_COLORS.computeIfAbsent(sprite, AlchemistCauldronParticleHelper::getAverageSpriteColor);
+        return FastColor.ARGB32.multiply(spriteColor, tint);
+    }
+
+    private static int getAverageSpriteColor(TextureAtlasSprite sprite) {
+        var contents = sprite.contents();
+        var image = contents.getOriginalImage();
+        long red = 0;
+        long green = 0;
+        long blue = 0;
+        long totalAlpha = 0;
+        for (int x = 0; x < contents.width(); x++) {
+            for (int y = 0; y < contents.height(); y++) {
+                int pixel = image.getPixelRGBA(x, y);
+                int alpha = FastColor.ABGR32.alpha(pixel);
+                red += (long) FastColor.ABGR32.red(pixel) * alpha;
+                green += (long) FastColor.ABGR32.green(pixel) * alpha;
+                blue += (long) FastColor.ABGR32.blue(pixel) * alpha;
+                totalAlpha += alpha;
+            }
+        }
+        return totalAlpha == 0 ? 0xFFFFFFFF : FastColor.ARGB32.color(
+                (int) (red / totalAlpha), (int) (green / totalAlpha), (int) (blue / totalAlpha));
     }
 
     private static float brighten(int channel) {

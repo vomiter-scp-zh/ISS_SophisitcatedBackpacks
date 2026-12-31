@@ -2,10 +2,6 @@ package com.vomiter.iss_soph_bp.registry;
 
 import com.mojang.serialization.Codec;
 import com.vomiter.iss_soph_bp.ISSBackpacks;
-import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
-import io.redspace.ironsspellbooks.api.spells.ISpellContainer;
-import io.redspace.ironsspellbooks.api.spells.SpellData;
-import io.redspace.ironsspellbooks.capabilities.magic.SpellContainer;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
