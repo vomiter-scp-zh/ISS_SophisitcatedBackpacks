@@ -26,24 +26,51 @@ public interface ISSCompat {
         }
     }
 
-    boolean hasSpell(@Nullable ResourceLocation id);
-    List<ResourceLocation> spellsForFocus(ItemStack focus);
+    default void validate(ResourceLocation spellId){
+        var hasSpell = hasSpell(spellId);
+        if (!hasSpell) throw new IllegalArgumentException("Spell with id [" + spellId + "] does not exist");
+    }
+
     int minLevel(ResourceLocation id);
     int minLevelForInk(ResourceLocation id, ItemStack ink);
     boolean matchesFocus(ResourceLocation id, ItemStack focus);
+    boolean canCraft(ResourceLocation id, Player player);
+
+    boolean hasSpell(@Nullable ResourceLocation id);
+    List<ResourceLocation> spellsForFocus(ItemStack focus);
     boolean enabled(@Nullable ResourceLocation id);
     boolean allowsCrafting(@Nullable ResourceLocation id);
-    boolean canCraft(ResourceLocation id, Player player);
     ItemStack createScroll(ResourceLocation id, int level);
 
     default boolean craftable(@Nullable ResourceLocation id) {
         return enabled(id) && allowsCrafting(id);
     }
-    @Nullable SpellEntry readScroll(ItemStack stack);
 
-    default @Nullable SpellEntry readBookScroll(ItemStack stack) {
-        return readScroll(stack);
+
+    /**
+     * Reads the skill data stored in a scroll.
+     *
+     * @param spellOnly whether to accept only spells.
+     *                  Ignored in ISS3, where all skills are spells.
+     * @return the entry, or null if no matching skill is present.
+     */
+    @Nullable SpellEntry readScroll(ItemStack stack, boolean spellOnly);
+
+    /**
+     * Reads only spells from a scroll.
+     */
+    default @Nullable SpellEntry readScroll(ItemStack stack) {
+        return readScroll(stack, true);
     }
+
+    /**
+     * Reads any skill that can be stored in a spellbook,
+     * including non-spell skills in ISS4.
+     */
+    default @Nullable SpellEntry readScrollForBook(ItemStack stack) {
+        return readScroll(stack, false);
+    }
+
     boolean isInk(ItemStack stack);
     boolean isFocus(ItemStack stack);
     boolean isBook(ItemStack stack);

@@ -109,7 +109,7 @@ public class InscriptionTableWrapper extends UpgradeWrapperBase<InscriptionTable
             ItemStack book = bookInventory.getStackInSlot(0).copy();
             var editor = ISSCompat.get().editBook(book);
             if (!hasSpellSlot(editor, slot) || editor.getSpell(slot) != null) return stack;
-            var spell = ISSCompat.get().readBookScroll(stack);
+            var spell = ISSCompat.get().readScrollForBook(stack);
             if (spell == null || !editor.add(slot, spell)) {
                 return stack;
             }
@@ -125,7 +125,7 @@ public class InscriptionTableWrapper extends UpgradeWrapperBase<InscriptionTable
                 if (stack.isEmpty()) return;
                 throw new IllegalArgumentException("Unavailable spell slot");
             }
-            var incoming = ISSCompat.get().readBookScroll(stack);
+            var incoming = ISSCompat.get().readScrollForBook(stack);
             if (!stack.isEmpty() && (stack.getCount() != 1 || incoming == null)) {
                 throw new IllegalArgumentException("Invalid Item Or Empty Spell");
             }

@@ -24,6 +24,14 @@ public final class ISS4Compat implements ISSCommonCompat {
         return spell;
     }
 
+    private static AbstractSpell requireSpell(ResourceLocation id) {
+        var spell = findSpell(id);
+        if (spell == null) {
+            throw new IllegalArgumentException("Spell with id [" + id + "] does not exist");
+        }
+        return spell;
+    }
+
     @Override
     public boolean hasSpell(@Nullable ResourceLocation id) {
         return findSpell(id) != null;
@@ -42,17 +50,18 @@ public final class ISS4Compat implements ISSCommonCompat {
 
     @Override
     public int minLevel(ResourceLocation id) {
-        return findSpell(id).getMinLevel();
+        return requireSpell(id).getMinLevel();
     }
 
     @Override
     public int minLevelForInk(ResourceLocation id, ItemStack ink) {
-        return ink.getItem() instanceof InkItem item ? findSpell(id).getMinLevelForRarity(item.getRarity()) : 0;
+        var spell = requireSpell(id);
+        return ink.getItem() instanceof InkItem item ? spell.getMinLevelForRarity(item.getRarity()) : 0;
     }
 
     @Override
     public boolean matchesFocus(ResourceLocation id, ItemStack focus) {
-        return findSpell(id).getSchoolType().isFocus(focus);
+        return requireSpell(id).getSchoolType().isFocus(focus);
     }
 
     @Override
@@ -69,7 +78,7 @@ public final class ISS4Compat implements ISSCommonCompat {
 
     @Override
     public boolean canCraft(ResourceLocation id, Player player) {
-        return findSpell(id).canBeCraftedBy(player);
+        return requireSpell(id).canBeCraftedBy(player);
     }
 
     @Override
@@ -96,19 +105,16 @@ public final class ISS4Compat implements ISSCommonCompat {
 
     @Nullable
     private static SpellEntry toEntry(@Nullable SkillData data) {
-        return data == null ? null
+        return data == null
+                ? null
                 : new SpellEntry(data.getSkill().getSkillId(), data.getLevel(), data.isLocked());
     }
 
     @Override
-    public SpellEntry readScroll(ItemStack stack) {
+    public SpellEntry readScroll(ItemStack stack, boolean spellOnly) {
         var data = scrollData(stack);
+        if (!spellOnly) return toEntry(data);
         return data != null && data.getSkill() instanceof AbstractSpell ? toEntry(data) : null;
-    }
-
-    @Override
-    public SpellEntry readBookScroll(ItemStack stack) {
-        return toEntry(scrollData(stack));
     }
 
     @Override
