@@ -1,5 +1,6 @@
 package com.vomiter.iss_soph_bp.upgrade.arcane_anvil;
 
+import com.vomiter.iss_soph_bp.compat.ISSCompat;
 import io.redspace.ironsspellbooks.gui.arcane_anvil.ArcaneAnvilMenu;
 import io.redspace.ironsspellbooks.item.Scroll;
 import net.minecraft.core.BlockPos;
@@ -93,7 +94,15 @@ public class ArcaneAnvilContainer extends UpgradeContainerBase<ArcaneAnvilWrappe
 
             inputSlots.setItem(0, base);
             inputSlots.setItem(1, modifier);
+            if (isBlankScroll(base) || isBlankScroll(modifier)) {
+                resultSlots.setItem(0, ItemStack.EMPTY);
+                return;
+            }
             createResult();
+        }
+
+        private boolean isBlankScroll(ItemStack stack) {
+            return stack.getItem() instanceof Scroll && !ISSCompat.get().hasScrollData(stack);
         }
 
         @Override

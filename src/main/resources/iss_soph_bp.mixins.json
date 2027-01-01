@@ -1,6 +1,7 @@
 {
   "required": true,
   "package": "com.vomiter.iss_soph_bp.mixin",
+  "plugin": "com.vomiter.iss_soph_bp.compat.ISSMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "FluidFilterContainerMixin",
@@ -15,7 +16,8 @@
     "client.BackpackBlockMixin",
     "client.BackpackLayerRendererMixin",
     "client.CauldronParticleOptionsMixin",
-    "client.LargeResultSelectorMixin",
+    "iss3.client.LargeResultSelectorMixin",
+    "iss4.client.LargeResultSelectorMixin",
     "client.TintedBubblePopParticleProviderMixin",
     "client.AdvancedPumpUpgradeTabMixin"
   ],

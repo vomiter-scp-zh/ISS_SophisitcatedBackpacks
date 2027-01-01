@@ -1,14 +1,9 @@
 package com.vomiter.iss_soph_bp.upgrade.scroll_forge;
 
-import com.vomiter.iss_soph_bp.ISSHelper;
+import com.vomiter.iss_soph_bp.compat.ISSCompat;
+import com.vomiter.iss_soph_bp.compat.ISSCompat.SpellEntry;
 import com.vomiter.iss_soph_bp.registry.ISSBPDataComponents;
-import io.redspace.ironsspellbooks.registries.SchoolRegistry;
-import io.redspace.ironsspellbooks.registries.SpellRegistry;
-import io.redspace.ironsspellbooks.spells.AbstractSpell;
-import io.redspace.skillcasting.skill.SkillData;
-import io.redspace.ironsspellbooks.spells.SpellRarity;
-import io.redspace.ironsspellbooks.item.InkItem;
-import io.redspace.ironsspellbooks.util.ModTags;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -19,75 +14,74 @@ import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeWrapperBase;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
 public class ScrollForgeWrapper extends UpgradeWrapperBase<ScrollForgeWrapper, ScrollForgeItem> {
 
-    private AbstractSpell selected;
+    private ResourceLocation selected;
     private final ScrollForgeInventory ingredientInventory;
 
     public ScrollForgeWrapper(IStorageWrapper storageWrapper, ItemStack upgrade, Consumer<ItemStack> upgradeSaveHandler) {
         super(storageWrapper, upgrade, upgradeSaveHandler);
         if (upgrade.has(ISSBPDataComponents.SCROLL_FORGE_SELECT)){
-            selected = SpellRegistry.getSpell(upgrade.get(ISSBPDataComponents.SCROLL_FORGE_SELECT));
+            var id = upgrade.get(ISSBPDataComponents.SCROLL_FORGE_SELECT);
+            selected = ISSCompat.get().hasSpell(id) ? id : null;
         }
         ingredientInventory = new ScrollForgeInventory();
     }
 
     @Nullable
-    public AbstractSpell getSelected() {
+    public ResourceLocation getSelected() {
         return selected;
     }
 
     public boolean canMakeScrollWithIngredients(Player player) {
-        return canMakeScrollWithIngredients(ISSHelper.getScrollSpell(createScroll(getSelected(), player)));
+        return canMakeScrollWithIngredients(ISSCompat.get().readScroll(createScroll(getSelected(), player)));
     }
 
-    public boolean canMakeScrollWithIngredients(@Nullable SkillData data){
-        if (data == null || !(data.getSkill() instanceof AbstractSpell spell)) return false;
-        var spellLevel = data.getLevel();
-        if (getInkRarity() == null
-                || spellLevel <= 0
-                || spell.getMinLevelForRarity(getInkRarity()) != spellLevel)
-            return false;
-        if (!spell.getSchoolType().isFocus(getIngredientInventory().getStackInSlot(ScrollForgeInventory.FOCUS_SLOT))) return false;
-        if (getIngredientInventory().getStackInSlot(ScrollForgeInventory.PAPER_SLOT).isEmpty()) return false;
-        return true;
+    public boolean canMakeScrollWithIngredients(@Nullable SpellEntry data) {
+        if (data == null) return false;
+        var compat = ISSCompat.get();
+        var spell = data.id();
+        return data.level() > 0
+                && compat.minLevelForInk(spell, ingredientInventory.getStackInSlot(ScrollForgeInventory.INK_SLOT)) == data.level()
+                && compat.matchesFocus(spell, ingredientInventory.getStackInSlot(ScrollForgeInventory.FOCUS_SLOT))
+                && !ingredientInventory.getStackInSlot(ScrollForgeInventory.PAPER_SLOT).isEmpty();
     }
 
-    public ItemStack createScroll(@Nullable AbstractSpell spell, Player player){
+    public ItemStack createScroll(@Nullable ResourceLocation spell, Player player) {
+        var compat = ISSCompat.get();
         var scroll = createScroll(spell);
-        if (!scroll.isEmpty() && !spell.canBeCraftedBy(player) && spell.isEnabled()){
+        if (!scroll.isEmpty() && !compat.canCraft(spell, player) && compat.enabled(spell)) {
             scroll.set(ISSBPDataComponents.SCROLL_FORGE_ERROR, ScrollForgeContainer.ErrorState.UNLEARNED_ERROR.name());
         }
         return scroll;
     }
 
-    public ItemStack createScroll(@Nullable AbstractSpell spell){
-        if (spell == null || !spell.allowCrafting()){
-            return ItemStack.EMPTY;
-        }
-        if (!spell.isEnabled()){
-            var erroredScroll = ISSHelper.createScroll(new SkillData(spell, spell.getMinLevel()));
+    public ItemStack createScroll(@Nullable ResourceLocation spell) {
+        var compat = ISSCompat.get();
+        if (!compat.allowsCrafting(spell)) return ItemStack.EMPTY;
+        if (!compat.enabled(spell)) {
+            var erroredScroll = compat.createScroll(spell, compat.minLevel(spell));
             erroredScroll.set(ISSBPDataComponents.SCROLL_FORGE_ERROR, ScrollForgeContainer.ErrorState.DISABLED.name());
             return erroredScroll;
         }
-        if (getInkRarity() == null || spell.getMinLevelForRarity(getInkRarity()) <= 0){
-            var erroredScroll = ISSHelper.createScroll(new SkillData(spell, spell.getMinLevel()));
+        int level = compat.minLevelForInk(spell, ingredientInventory.getStackInSlot(ScrollForgeInventory.INK_SLOT));
+        if (level <= 0) {
+            var erroredScroll = compat.createScroll(spell, compat.minLevel(spell));
             erroredScroll.set(ISSBPDataComponents.SCROLL_FORGE_ERROR, ScrollForgeContainer.ErrorState.INK_ERROR.name());
             return erroredScroll;
         }
-        return ISSHelper.createScroll(new SkillData(spell, spell.getMinLevelForRarity(getInkRarity())));
+        return compat.createScroll(spell, level);
     }
 
-    public void setSelected(@Nullable AbstractSpell selected) {
+    public void setSelected(@Nullable ResourceLocation selected) {
         this.selected = selected;
         if (selected == null) {
             upgrade.remove(ISSBPDataComponents.SCROLL_FORGE_SELECT);
         } else {
-            upgrade.set(ISSBPDataComponents.SCROLL_FORGE_SELECT, selected.getSkillId());
+            upgrade.set(ISSBPDataComponents.SCROLL_FORGE_SELECT, selected);
         }
         save();
     }
@@ -96,28 +90,12 @@ public class ScrollForgeWrapper extends UpgradeWrapperBase<ScrollForgeWrapper, S
         return ingredientInventory;
     }
 
-    public SpellRarity getInkRarity(){
-        if (ingredientInventory.getStackInSlot(ScrollForgeInventory.INK_SLOT).getItem() instanceof InkItem ink){
-            return ink.getRarity();
-        }
-        return null;
-    }
-
-    public ArrayList<AbstractSpell> generateSpellList(){
+    public List<ResourceLocation> generateSpellList() {
         return generateSpellList(ingredientInventory.getStackInSlot(ScrollForgeInventory.FOCUS_SLOT));
     }
 
-    public static ArrayList<AbstractSpell> generateSpellList(ItemStack focusStack) {
-        ArrayList<AbstractSpell> availableSpells = new ArrayList<>();
-        if (!focusStack.isEmpty() && focusStack.is(ModTags.SCHOOL_FOCUS)) {
-            List<AbstractSpell> spells = SchoolRegistry.getSchoolsFromFocus(focusStack)
-                    .stream().flatMap((school) -> SpellRegistry.getSpellsForSchool(school).stream())
-                    .filter(AbstractSpell::allowCrafting)
-                    .filter(AbstractSpell::isEnabled)
-                    .toList();
-            availableSpells.addAll(spells);
-        }
-        return availableSpells;
+    public static List<ResourceLocation> generateSpellList(ItemStack focusStack) {
+        return ISSCompat.get().spellsForFocus(focusStack);
     }
 
     public class ScrollForgeInventory extends StatefulComponentItemHandler {
@@ -132,9 +110,9 @@ public class ScrollForgeWrapper extends UpgradeWrapperBase<ScrollForgeWrapper, S
         @Override
         public boolean isItemValid(int slot, @NotNull ItemStack stack) {
             if (stack.isEmpty()) return true;
-            if (slot == INK_SLOT) return stack.getItem() instanceof InkItem;
+            if (slot == INK_SLOT) return ISSCompat.get().isInk(stack);
             if (slot == PAPER_SLOT) return stack.is(Items.PAPER);
-            if (slot == FOCUS_SLOT) return stack.is(ModTags.SCHOOL_FOCUS);
+            if (slot == FOCUS_SLOT) return ISSCompat.get().isFocus(stack);
             return false;
         }
 

@@ -1,10 +1,6 @@
 package com.vomiter.iss_soph_bp.upgrade.inscription_table;
 
-import com.vomiter.iss_soph_bp.ISSHelper;
-import io.redspace.ironsspellbooks.item.spell_containers.SpellbookContainer;
-import io.redspace.ironsspellbooks.item.spell_containers.SpellbookSkillContainer;
-import io.redspace.skillcasting.skill.SkillData;
-import io.redspace.ironsspellbooks.item.SpellBook;
+import com.vomiter.iss_soph_bp.compat.ISSCompat;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.ComponentItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
@@ -52,7 +48,7 @@ public class InscriptionTableWrapper extends UpgradeWrapperBase<InscriptionTable
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return stack.isEmpty() || stack.getItem() instanceof SpellBook;
+            return stack.isEmpty() || ISSCompat.get().isBook(stack);
         }
 
         @Override
@@ -73,133 +69,76 @@ public class InscriptionTableWrapper extends UpgradeWrapperBase<InscriptionTable
             return 1;
         }
 
-        private boolean hasSpellSlot(SpellbookSkillContainer container, int slot) {
-            return container != null
-                    && slot >= 0
-                    && slot < getSlots()
-                    && slot < container.getMaxSkillCount();
+        private boolean hasSpellSlot(ISSCompat.BookEditor editor, int slot) {
+            return editor != null && slot >= 0 && slot < getSlots() && slot < editor.slots();
         }
 
-        private void saveBook(ItemStack spellBook, SpellbookSkillContainer container) {
-            SpellbookContainer.set(spellBook, container);
-            bookInventory.setStackInSlot(0, spellBook);
+        private void saveBook(ItemStack book, ISSCompat.BookEditor editor) {
+            editor.save();
+            bookInventory.setStackInSlot(0, book);
         }
 
         @Override
         public @NotNull ItemStack getStackInSlot(int slot) {
-            ItemStack spellBook = bookInventory.getStackInSlot(0);
-            var container = SpellbookContainer.get(spellBook);
-
-            if (!hasSpellSlot(container, slot)) {
-                return ItemStack.EMPTY;
-            }
-
-            return ISSHelper.createScroll(container.getSkillAtIndex(slot));
+            var editor = ISSCompat.get().editBook(bookInventory.getStackInSlot(0));
+            if (!hasSpellSlot(editor, slot)) return ItemStack.EMPTY;
+            var spell = editor.getSpell(slot);
+            return spell == null ? ItemStack.EMPTY : ISSCompat.get().createScroll(spell.id(), spell.level());
         }
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return ISSHelper.getScrollSpell(stack) != null;
+            return ISSCompat.get().hasScrollData(stack);
         }
 
         @Override
         public @NotNull ItemStack extractItem(int slot, int amount, boolean simulate) {
-            if (amount <= 0) {
-                return ItemStack.EMPTY;
-            }
-
-            ItemStack spellBook = bookInventory.getStackInSlot(0);
-            var container = SpellbookContainer.get(spellBook);
-
-            if (!hasSpellSlot(container, slot)) {
-                return ItemStack.EMPTY;
-            }
-
-            SkillData spellData = container.getSkillAtIndex(slot);
-            if (spellData == null || !spellData.canRemove()) {
-                return ItemStack.EMPTY;
-            }
-
-            var mutable = container.mutableCopy();
-            if (!mutable.removeSkillAtIndex(slot)) {
-                return ItemStack.EMPTY;
-            }
-
-            if (!simulate) {
-                saveBook(spellBook, mutable.toImmutable());
-            }
-
-            return ISSHelper.createScroll(spellData);
+            if (amount <= 0) return ItemStack.EMPTY;
+            ItemStack book = bookInventory.getStackInSlot(0).copy();
+            var editor = ISSCompat.get().editBook(book);
+            if (!hasSpellSlot(editor, slot)) return ItemStack.EMPTY;
+            var spell = editor.getSpell(slot);
+            if (spell == null || spell.locked() || !editor.remove(slot)) return ItemStack.EMPTY;
+            var scroll = ISSCompat.get().createScroll(spell.id(), spell.level());
+            if (!simulate) saveBook(book, editor);
+            return scroll;
         }
 
         @Override
         public @NotNull ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            ItemStack spellBook = bookInventory.getStackInSlot(0);
-            var container = SpellbookContainer.get(spellBook);
-            SkillData spellData = ISSHelper.getScrollSpell(stack);
-
-            if (!hasSpellSlot(container, slot)
-                    || spellData == null
-                    || container.getSkillAtIndex(slot) != null) {
+            ItemStack book = bookInventory.getStackInSlot(0).copy();
+            var editor = ISSCompat.get().editBook(book);
+            if (!hasSpellSlot(editor, slot) || editor.getSpell(slot) != null) return stack;
+            var spell = ISSCompat.get().readBookScroll(stack);
+            if (spell == null || !editor.add(slot, spell)) {
                 return stack;
             }
-
-            var mutable = container.mutableCopy();
-            if (!mutable.setSkillAtIndex(
-                    new SkillData(spellData.getHolder(), spellData.getLevel(), false), slot
-            )) {
-                return stack;
-            }
-
-            if (!simulate) {
-                saveBook(spellBook, mutable.toImmutable());
-            }
-
+            if (!simulate) saveBook(book, editor);
             return stack.copyWithCount(stack.getCount() - 1);
         }
 
         @Override
         public void setStackInSlot(int slot, ItemStack stack) {
-            ItemStack spellBook = bookInventory.getStackInSlot(0);
-            var container = SpellbookContainer.get(spellBook);
-
-            if (!hasSpellSlot(container, slot)) {
-                if (stack.isEmpty()) {
-                    return;
-                }
+            ItemStack book = bookInventory.getStackInSlot(0).copy();
+            var editor = ISSCompat.get().editBook(book);
+            if (!hasSpellSlot(editor, slot)) {
+                if (stack.isEmpty()) return;
                 throw new IllegalArgumentException("Unavailable spell slot");
             }
-
-            SkillData current = container.getSkillAtIndex(slot);
-            SkillData incoming = ISSHelper.getScrollSpell(stack);
-
+            var incoming = ISSCompat.get().readBookScroll(stack);
             if (!stack.isEmpty() && (stack.getCount() != 1 || incoming == null)) {
                 throw new IllegalArgumentException("Invalid Item Or Empty Spell");
             }
-
-            if (current == incoming
-                    || (current != null
-                    && incoming != null
-                    && current.getHolder().equals(incoming.getHolder())
-                    && current.getLevel() == incoming.getLevel())) {
-                return;
-            }
-
-            var mutable = container.mutableCopy();
-
-            if (current != null
-                    && (!current.canRemove() || !mutable.removeSkillAtIndex(slot))) {
+            var current = editor.getSpell(slot);
+            // The displayed scroll does not carry the spellbook's lock state.
+            if (current == null ? incoming == null : current.sameSpell(incoming)) return;
+            if (current != null && (current.locked() || !editor.remove(slot))) {
                 throw new IllegalStateException("Cannot remove spell");
             }
-
-            if (incoming != null
-                    && !mutable.setSkillAtIndex(
-                    new SkillData(incoming.getHolder(), incoming.getLevel(), false), slot
-            )) {
+            if (incoming != null && !editor.add(slot, incoming)) {
                 throw new IllegalStateException("Cannot insert spell");
             }
-
-            saveBook(spellBook, mutable.toImmutable());
+            saveBook(book, editor);
         }
     }
 }

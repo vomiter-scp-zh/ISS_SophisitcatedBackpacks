@@ -1,5 +1,6 @@
 package com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron;
 
+import com.vomiter.iss_soph_bp.compat.ISSCompat;
 import io.redspace.ironsspellbooks.block.alchemist_cauldron.AlchemistCauldronTile;
 import io.redspace.ironsspellbooks.config.ServerConfigs;
 import io.redspace.ironsspellbooks.fluids.PotionFluid;
@@ -318,6 +319,7 @@ public class AlchemistCauldronHandler {
     }
 
     private static boolean processScroll(AlchemistCauldronWrapper alchemistCauldronWrapper, Level level, FluidStack[] tankSnapshot, ItemStack item, boolean simulate) {
+        if (!ISSCompat.get().hasScrollData(item)) return false;
         boolean processed = false;
         var tankSnaShotForScroll = tankSnapshot.clone();
         for (int i = 0; i < tankSnaShotForScroll.length; i++) {

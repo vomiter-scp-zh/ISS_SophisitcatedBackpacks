@@ -12,6 +12,12 @@ tasks.named('wrapper', Wrapper).configure {
 version = mod_version
 group = mod_group_id
 
+// Compile the two incompatible ISS APIs on separate classpaths.
+sourceSets {
+    iss3
+    iss4
+}
+
 sourceSets.main.resources {
     srcDir('src/generated/resources')
 
@@ -40,6 +46,8 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 neoForge {
     version = project.neo_version
+    addModdingDependenciesTo(sourceSets.iss3)
+    addModdingDependenciesTo(sourceSets.iss4)
 
     parchment {
         mappingsVersion = project.parchment_mappings_version
@@ -49,22 +57,60 @@ neoForge {
     runs {
         client {
             client()
+            sourceSet = sourceSets.iss4
+            gameDirectory = file("run/iss4")
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
         server {
             server()
+            sourceSet = sourceSets.iss4
+            gameDirectory = file("run/iss4")
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        clientIss3 {
+            client()
+            sourceSet = sourceSets.iss3
+            gameDirectory = file("run/iss3")
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        serverIss3 {
+            server()
+            sourceSet = sourceSets.iss3
+            gameDirectory = file("run/iss3")
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        clientIss4 {
+            client()
+            sourceSet = sourceSets.iss4
+            gameDirectory = file("run/iss4")
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        serverIss4 {
+            server()
+            sourceSet = sourceSets.iss4
+            gameDirectory = file("run/iss4")
             programArgument '--nogui'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
         gameTestServer {
             type = "gameTestServer"
+            sourceSet = sourceSets.iss4
+            gameDirectory = file("run/iss4")
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
         data {
             data()
+            sourceSet = sourceSets.iss4
+            gameDirectory = file("run/iss4")
             programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
         }
 
@@ -78,26 +124,55 @@ neoForge {
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)
+            sourceSet(sourceSets.iss3)
+            sourceSet(sourceSets.iss4)
         }
     }
 }
 
 configurations {
     runtimeClasspath.extendsFrom localRuntime
+    iss3Implementation.extendsFrom implementation
+    iss4Implementation.extendsFrom implementation
+    iss3RuntimeOnly.extendsFrom runtimeOnly
+    iss4RuntimeOnly.extendsFrom runtimeOnly
+
+    // Do not extend compileOnly: main uses ISS3's shared ABI, iss4 must never see ISS3.
 }
 
 dependencies {
     implementation "curse.maven:sophisticated-backpacks-422301:10646142"
     implementation "curse.maven:sophisticated-core-618298:10659179"
-    implementation "curse.maven:irons-spells-n-spellbooks-855414:10753741"
-    implementation "curse.maven:skillcasting-1889714:10753572"
+    // Compile shared, binary-compatible ISS APIs against the oldest supported release.
+    compileOnly "curse.maven:irons-spells-n-spellbooks-855414:10427295"
+    iss3Implementation sourceSets.main.output
+    iss4Implementation sourceSets.main.output
+
+    iss3RuntimeOnly 'curse.maven:irons-lib-1492763:9687938'
+    iss3CompileOnly "curse.maven:irons-spells-n-spellbooks-855414:10427295"
+    iss3RuntimeOnly "curse.maven:irons-spells-n-spellbooks-855414:10427295"
+
+    iss4RuntimeOnly 'curse.maven:irons-lib-1492763:10754008'
+    iss4CompileOnly "curse.maven:irons-spells-n-spellbooks-855414:10753741"
+    iss4CompileOnly "curse.maven:skillcasting-1889714:10753572"
+    iss4RuntimeOnly "curse.maven:irons-spells-n-spellbooks-855414:10753741"
+    iss4RuntimeOnly "curse.maven:skillcasting-1889714:10753572"
+
     compileOnly 'curse.maven:geckolib-388172:9939003'
     runtimeOnly 'curse.maven:geckolib-388172:9939003'
-    runtimeOnly 'curse.maven:playeranimator-658587:7389814'
-    runtimeOnly 'curse.maven:irons-lib-1492763:10754008'
+    iss3CompileOnly 'curse.maven:geckolib-388172:9939003'
+    iss4CompileOnly 'curse.maven:geckolib-388172:9939003'
     runtimeOnly 'curse.maven:cobweb-968456:7186943'
     implementation 'curse.maven:curios-309927:9806453'
+    iss3RuntimeOnly 'curse.maven:playeranimator-658587:6024462'
+    iss4RuntimeOnly 'curse.maven:playeranimator-658587:7389814'
 
+}
+
+// Only our compiled classes/resources are merged. None of the upstream JARs are embedded.
+tasks.named('jar', Jar) {
+    from sourceSets.iss3.output
+    from sourceSets.iss4.output
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
