@@ -128,6 +128,13 @@ public final class ISS3Compat implements ISSCommonCompat {
             public SpellEntry getSpell(int slot) { return toEntry(container.getSpellAtIndex(slot)); }
             public boolean remove(int slot) { return mutable.removeSpellAtIndex(slot); }
             public boolean add(int slot, SpellEntry spell) {
+                var existing = mutable.getSpellAtIndex(slot);
+
+                //If this spell data is not valid, then it can be replaced.
+                if (existing != SpellData.EMPTY && existing.getSpell() instanceof NoneSpell) {
+                    mutable.removeSpellAtIndex(slot);
+                }
+
                 return mutable.addSpellAtIndex(SpellRegistry.getSpell(spell.id()), spell.level(), slot, false);
             }
             public void save() { ISpellContainer.set(book, mutable.toImmutable()); }

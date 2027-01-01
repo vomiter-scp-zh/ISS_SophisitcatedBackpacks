@@ -127,7 +127,7 @@ public final class ISS4Compat implements ISSCommonCompat {
             public SpellEntry getSpell(int slot) { return toEntry(container.getSkillAtIndex(slot)); }
             public boolean remove(int slot) { return mutable.removeSkillAtIndex(slot); }
             public boolean add(int slot, SpellEntry spell) {
-                return mutable.setSkillAtIndex(new SkillData(SkillRegistry.holder(spell.id()), spell.level(), false), slot);
+                return mutable.setSkillAtIndex(new SkillData(SkillRegistry.holder(spell.id()), spell.level(), spell.locked()), slot);
             }
             public void save() { SpellbookContainer.set(book, mutable.toImmutable()); }
         };

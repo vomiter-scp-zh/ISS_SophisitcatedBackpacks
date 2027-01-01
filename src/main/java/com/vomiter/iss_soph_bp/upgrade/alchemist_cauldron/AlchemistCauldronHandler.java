@@ -319,7 +319,7 @@ public class AlchemistCauldronHandler {
     }
 
     private static boolean processScroll(AlchemistCauldronWrapper alchemistCauldronWrapper, Level level, FluidStack[] tankSnapshot, ItemStack item, boolean simulate) {
-        if (!ISSCompat.get().hasScrollData(item)) return false;
+        if (ISSCompat.get().readScroll(item) == null) return false;
         boolean processed = false;
         var tankSnaShotForScroll = tankSnapshot.clone();
         for (int i = 0; i < tankSnaShotForScroll.length; i++) {
