@@ -1,4 +1,4 @@
-package com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron;
+package com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.render;
 
 import io.redspace.ironsspellbooks.particle.CauldronParticleOptions;
 import io.redspace.ironsspellbooks.registries.ParticleRegistry;

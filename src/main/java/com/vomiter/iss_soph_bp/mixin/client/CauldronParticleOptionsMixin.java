@@ -1,6 +1,6 @@
 package com.vomiter.iss_soph_bp.mixin.client;
 
-import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.AlchemistCauldronParticleHelper.ITintedBackpackParticle;
+import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.render.AlchemistCauldronParticleHelper.ITintedBackpackParticle;
 import io.redspace.ironsspellbooks.particle.CauldronParticleOptions;
 import net.minecraft.world.level.BlockGetter;
 import org.joml.Vector3f;

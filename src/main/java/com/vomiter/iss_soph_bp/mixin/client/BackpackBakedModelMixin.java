@@ -1,7 +1,7 @@
 package com.vomiter.iss_soph_bp.mixin.client;
 
-import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.AlchemistCauldronRenderHelper;
-import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.AlchemistCauldronRenderInfo;
+import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.render.AlchemistCauldronRenderHelper;
+import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.render.AlchemistCauldronRenderInfo;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemTransforms;

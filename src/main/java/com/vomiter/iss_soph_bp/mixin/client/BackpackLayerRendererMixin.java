@@ -1,6 +1,6 @@
 package com.vomiter.iss_soph_bp.mixin.client;
 
-import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.AlchemistCauldronParticleHelper;
+import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.render.AlchemistCauldronParticleHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
 import net.p3pp3rf1y.sophisticatedbackpacks.client.render.BackpackLayerRenderer;

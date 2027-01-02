@@ -1,4 +1,4 @@
-package com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron;
+package com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.render;
 
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;

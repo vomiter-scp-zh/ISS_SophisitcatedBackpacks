@@ -1,6 +1,7 @@
 package com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron;
 
 import com.vomiter.iss_soph_bp.registry.ISSBPDataComponents;
+import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.render.AlchemistCauldronRenderInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -27,13 +28,13 @@ import java.util.function.Consumer;
 public class AlchemistCauldronWrapper extends UpgradeWrapperBase<AlchemistCauldronWrapper, AlchemistCauldronItem> implements ITickableUpgrade, IRenderedTankUpgrade, IStackableContentsUpgrade {
     private final FluidStack[] fluidContents = new FluidStack[4];
     private final AlchemistCauldronItemHandler inventory;
-    final ArrayList<ItemStack> outputItems = new ArrayList<>();
+    protected final ArrayList<ItemStack> outputItems = new ArrayList<>();
     private static final int COOK_DURATION = 100;
     private boolean recipeCheckPending = true;
     private boolean hasRecipe;
-    public static final int REAGENT_SLOTS = 4;
-    final int FLUID_INPUT = REAGENT_SLOTS;
-    final int FLUID_OUTPUT = 5;
+    public static final int REAGENT_SLOT_COUNT = 4;
+    public final int FLUID_INPUT = 4;
+    public final int FLUID_OUTPUT = 5;
     private Consumer<TankRenderInfo> updateTankRenderInfoCallback;
     //0-3 brewing agent
     //4: fluid input
@@ -85,14 +86,14 @@ public class AlchemistCauldronWrapper extends UpgradeWrapperBase<AlchemistCauldr
 
     private void updateCookTime(Level level) {
         if (recipeCheckPending) {
-            hasRecipe = AlchemistCauldronHandler.tryProcessAlchemistCauldronRecipe(this, level, true);
+            hasRecipe = AlchemistCauldronProcessor.tryProcessAlchemistCauldronRecipe(this, level, true);
             recipeCheckPending = false;
         }
 
         int cookTime = upgrade.getOrDefault(ISSBPDataComponents.ALCHEMIST_COOK_TIME.get(), 0);
         int nextCookTime = hasRecipe ? cookTime + 1 : Math.max(0, cookTime - 1);
         if (nextCookTime >= COOK_DURATION) {
-            AlchemistCauldronHandler.tryProcessAlchemistCauldronRecipe(this, level, false);
+            AlchemistCauldronProcessor.tryProcessAlchemistCauldronRecipe(this, level, false);
             nextCookTime = 0;
         }
         if (nextCookTime != cookTime) {
@@ -105,7 +106,7 @@ public class AlchemistCauldronWrapper extends UpgradeWrapperBase<AlchemistCauldr
         return upgrade.getOrDefault(ISSBPDataComponents.ALCHEMIST_COOK_TIME.get(), 0) / (float) COOK_DURATION;
     }
 
-    int getCapacity(IStorageWrapper storageWrapper){
+    protected int getCapacity(IStorageWrapper storageWrapper){
         return ModItems.TANK_UPGRADE.get().getTankCapacity(storageWrapper);
     }
 
@@ -115,7 +116,7 @@ public class AlchemistCauldronWrapper extends UpgradeWrapperBase<AlchemistCauldr
         return upgradeItem.getMinimumMultiplierRequired(storageWrapper, fluidAmount);
     }
 
-    protected void saveTanks(FluidStack[] fluidContents) {
+    public void saveTanks(FluidStack[] fluidContents) {
         recipeCheckPending = true;
         upgrade.set(ISSBPDataComponents.ALCHEMIST_TANKS.get(), Arrays.stream(fluidContents).map(SimpleFluidContent::copyOf).toList());
         save();
@@ -146,7 +147,7 @@ public class AlchemistCauldronWrapper extends UpgradeWrapperBase<AlchemistCauldr
         this.updateTankRenderInfoCallback.accept(renderInfo);
     }
 
-    public IFluidHandlerItem getFluidHandler(){
+    public AlchemistCauldronFluidHandler getFluidHandler(){
         return new AlchemistCauldronFluidHandler();
     }
 
@@ -182,11 +183,13 @@ public class AlchemistCauldronWrapper extends UpgradeWrapperBase<AlchemistCauldr
 
         @Override
         public int fill(FluidStack fluidStack, FluidAction fluidAction) {
-            return AlchemistCauldronHandler.fillWrapper(
-                    AlchemistCauldronWrapper.this,
-                    fluidStack,
-                    fluidAction == FluidAction.SIMULATE
-            ).getAmount();
+            var snapshot = fluidContents.clone();
+            int filled = fillTanks(snapshot, fluidStack, getCapacity(storageWrapper));
+            if (fluidAction == FluidAction.EXECUTE && filled > 0) {
+                System.arraycopy(snapshot, 0, fluidContents, 0, snapshot.length);
+                saveTanks(fluidContents);
+            }
+            return filled;
         }
 
         @Override
@@ -196,7 +199,7 @@ public class AlchemistCauldronWrapper extends UpgradeWrapperBase<AlchemistCauldr
                 if (FluidStack.isSameFluidSameComponents(fluidContents[i], fluidStack)) index = i;
             }
             if (index == -1) return FluidStack.EMPTY;
-            return AlchemistCauldronHandler.drainFluid(AlchemistCauldronWrapper.this, index, fluidStack.getAmount(), fluidAction == FluidAction.SIMULATE);
+            return drainTank(index, fluidStack.getAmount(), fluidAction);
         }
 
         @Override
@@ -206,7 +209,46 @@ public class AlchemistCauldronWrapper extends UpgradeWrapperBase<AlchemistCauldr
                 if (!fluidContents[i].isEmpty()) index = i;
             }
             if (index == -1) return FluidStack.EMPTY;
-            return AlchemistCauldronHandler.drainFluid(AlchemistCauldronWrapper.this, index, max, fluidAction == FluidAction.SIMULATE);
+            return drainTank(index, max, fluidAction);
+        }
+
+        public FluidStack drainTank(int index, int amountRequest, FluidAction fluidAction) {
+            FluidStack stack = fluidContents[index];
+            int amountResponse = Math.min(stack.getAmount(), amountRequest);
+            if (amountResponse <= 0) return FluidStack.EMPTY;
+
+            FluidStack response = stack.copyWithAmount(amountResponse);
+            if (fluidAction == FluidAction.EXECUTE) {
+                fluidContents[index] = stack.copyWithAmount(stack.getAmount() - amountResponse);
+                saveTanks(fluidContents);
+            }
+            return response;
+        }
+
+        // Shared capacity calculation for live transfer and detached recipe snapshots.
+        static int fillTanks(FluidStack[] contents, FluidStack resource, int capacity) {
+            if (resource.isEmpty()) return 0;
+
+            int remainingCapacity = capacity;
+            int emptySlot = -1;
+            int matchingSlot = -1;
+
+            for (int i = 0; i < contents.length; i++) {
+                var content = contents[i];
+                remainingCapacity -= content.getAmount();
+                if (content.isEmpty()) {
+                    if (emptySlot == -1) emptySlot = i;
+                } else if (FluidStack.isSameFluidSameComponents(content, resource)) {
+                    matchingSlot = i;
+                }
+            }
+
+            int slot = matchingSlot != -1 ? matchingSlot : emptySlot;
+            if (slot == -1 || remainingCapacity <= 0) return 0;
+
+            int amount = Math.min(remainingCapacity, resource.getAmount());
+            contents[slot] = resource.copyWithAmount(contents[slot].getAmount() + amount);
+            return amount;
         }
     }
 

@@ -2,6 +2,7 @@ package com.vomiter.iss_soph_bp.upgrade.alchemist_pump;
 
 import com.vomiter.iss_soph_bp.mixin.PumpUpgradeWrapperAccessor;
 import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.AlchemistCauldronHandler;
+import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.AlchemistCauldronProcessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -24,7 +25,7 @@ public class AlchemistPumpWrapper extends PumpUpgradeWrapper {
         if (!this.isInCooldown(level)) {
             this.setCooldown(
                     level,
-                    AlchemistCauldronHandler.getAlchemistCauldron(storageWrapper)
+                    AlchemistCauldronProcessor.getAlchemistCauldron(storageWrapper)
                             .map((alchemistCauldronWrapper) -> ((PumpUpgradeWrapperAccessor)this).issbp$tick(alchemistCauldronWrapper.getFluidHandler(), entity, level, pos))
                             .orElse(40)
             );
@@ -32,11 +33,16 @@ public class AlchemistPumpWrapper extends PumpUpgradeWrapper {
     }
 
     public boolean tryProcessRecipeContainerInHand(Player player, InteractionHand hand) {
-        return AlchemistCauldronHandler.getAlchemistCauldron(storageWrapper).map(cauldron -> {
+        return AlchemistCauldronProcessor.getAlchemistCauldron(storageWrapper).map(cauldron -> {
             ItemStack stack = player.getItemInHand(hand);
-            ItemStack result = isInput()
-                    ? AlchemistCauldronHandler.drainItemWithCauldronRecipe(cauldron, stack, player.level(), getFluidFilterLogic()::fluidMatches)
-                    : AlchemistCauldronHandler.fillItemWithCauldronRecipe(cauldron, stack, player.level(), getFluidFilterLogic()::fluidMatches);
+            ItemStack result;
+            if (isInput()) {
+                Level level = player.level();
+                result = AlchemistCauldronHandler.drainItemWithCauldronRecipe(cauldron, stack, level, getFluidFilterLogic()::fluidMatches, false);
+            } else {
+                Level level = player.level();
+                result = AlchemistCauldronHandler.drainWrapperToFillItem(cauldron, stack, level, getFluidFilterLogic()::fluidMatches, false, item -> true, false);
+            }
             if (result == stack) return false;
             player.setItemInHand(hand, result);
             return true;

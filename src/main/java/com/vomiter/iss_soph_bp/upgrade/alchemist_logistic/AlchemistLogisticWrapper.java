@@ -1,6 +1,6 @@
 package com.vomiter.iss_soph_bp.upgrade.alchemist_logistic;
 
-import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.AlchemistCauldronHandler;
+import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.AlchemistCauldronProcessor;
 import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.AlchemistCauldronWrapper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -45,18 +45,15 @@ public class AlchemistLogisticWrapper extends UpgradeWrapperBase<AlchemistLogist
     @Override
     public void tick(@Nullable Entity entity, Level level, BlockPos pos) {
         if (!(level instanceof ServerLevel server) || !isEnabled() || isInCooldown(level)) return;
-        AlchemistCauldronHandler.getAlchemistCauldron(storageWrapper)
+        AlchemistCauldronProcessor.getAlchemistCauldron(storageWrapper)
                 .filter(AlchemistCauldronWrapper::isEnabled)
                 .ifPresent(cauldron -> {
                     var backpack = storageWrapper.getInventoryHandler();
                     boolean transferred;
                     if (isInput()) {
-                        transferred = AlchemistLogisticHandler.importReagent(cauldron, backpack, server, filterLogic::matchesFilter)
-                                || AlchemistLogisticHandler.transferContainer(cauldron, backpack, server, true, filterLogic::matchesFilter);
+                        transferred = AlchemistLogisticHandler.putItemInCauldron(cauldron, backpack, server, filterLogic::matchesFilter);
                     } else {
-                        boolean reagentTransferred = AlchemistLogisticHandler.exportReagent(cauldron, backpack, filterLogic::matchesFilter);
-                        boolean containerTransferred = AlchemistLogisticHandler.transferContainer(cauldron, backpack, server, false, filterLogic::matchesFilter);
-                        transferred = reagentTransferred || containerTransferred;
+                        transferred = AlchemistLogisticHandler.takeItemFromCauldron(cauldron, backpack, filterLogic::matchesFilter);
                     }
                     if (transferred) setCooldown(level, TRANSFER_INTERVAL);
                     else setCooldown(level, 40);

@@ -3,6 +3,7 @@ package com.vomiter.iss_soph_bp.client;
 import com.vomiter.iss_soph_bp.ISSBackpacks;
 import com.vomiter.iss_soph_bp.registry.ISSBPContainers;
 import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.*;
+import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.render.AlchemistCauldronRenderHelper;
 import com.vomiter.iss_soph_bp.upgrade.alchemist_logistic.AlchemistLogisticContainer;
 import com.vomiter.iss_soph_bp.upgrade.alchemist_logistic.AlchemistLogisticTab;
 import com.vomiter.iss_soph_bp.upgrade.alchemist_logistic.AlchemistLogisticWrapper;

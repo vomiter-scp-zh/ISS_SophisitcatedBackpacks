@@ -1,6 +1,6 @@
 package com.vomiter.iss_soph_bp.mixin.client;
 
-import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.AlchemistCauldronParticleHelper;
+import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.render.AlchemistCauldronParticleHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
