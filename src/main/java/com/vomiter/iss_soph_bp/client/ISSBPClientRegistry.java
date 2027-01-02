@@ -7,6 +7,9 @@ import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.render.AlchemistCauldr
 import com.vomiter.iss_soph_bp.upgrade.alchemist_logistic.AlchemistLogisticContainer;
 import com.vomiter.iss_soph_bp.upgrade.alchemist_logistic.AlchemistLogisticTab;
 import com.vomiter.iss_soph_bp.upgrade.alchemist_logistic.AlchemistLogisticWrapper;
+import com.vomiter.iss_soph_bp.upgrade.alchemist_pump.AlchemistPumpTab;
+import net.p3pp3rf1y.sophisticatedcore.upgrades.pump.PumpUpgradeContainer;
+import net.p3pp3rf1y.sophisticatedcore.upgrades.pump.PumpUpgradeWrapper;
 import com.vomiter.iss_soph_bp.upgrade.inscription_table.InscriptionTableContainer;
 import com.vomiter.iss_soph_bp.upgrade.inscription_table.InscriptionTableTab;
 import com.vomiter.iss_soph_bp.upgrade.inscription_table.InscriptionTableWrapper;
@@ -46,6 +49,9 @@ public final class ISSBPClientRegistry {
                     ISSBPContainers.ALCHEMIST_CAULDRON,
                     AlchemistCauldronInventoryControl::new
             );
+
+            UpgradeGuiManager.<PumpUpgradeWrapper, PumpUpgradeContainer, AlchemistPumpTab>registerTab(
+                    ISSBPContainers.ALCHEMIST_PUMP, AlchemistPumpTab::new);
 
             UpgradeGuiManager.<AlchemistLogisticWrapper, AlchemistLogisticContainer, AlchemistLogisticTab>registerTab(
                     ISSBPContainers.ALCHEMIST_LOGISTIC, AlchemistLogisticTab::new);

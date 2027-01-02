@@ -38,7 +38,13 @@ public abstract class PumpUpgradeWrapperMixin extends UpgradeWrapperBase {
     @Inject(method = "handleInWorldInteractions", at = @At("HEAD"), remap = false, cancellable = true)
     private void issbp$handleTheBackpack(IFluidHandlerItem alchemistTank, Entity entity, Level level, BlockPos pos,
                                          CallbackInfoReturnable<Optional<Integer>> cir) {
-        if (!((Object) this instanceof AlchemistPumpWrapper pump) || !pump.shouldInteractWithFluidHandlers()) return;
+        if (!((Object) this instanceof AlchemistPumpWrapper pump)) return;
+        if (pump.shouldInteractWithBackpackItemInventory()
+                && pump.tryProcessBackpackItemInventory(level, getMaxInOut())) {
+            cir.setReturnValue(Optional.of(3));
+            return;
+        }
+        if (!pump.shouldInteractWithFluidHandlers()) return;
 
         var backpackTank = storageWrapper.getFluidHandler().orElse(null);
         if (backpackTank == null) return;
@@ -55,6 +61,8 @@ public abstract class PumpUpgradeWrapperMixin extends UpgradeWrapperBase {
                 return;
             }
         }
+
+
     }
 
     @WrapOperation(method = "handleFluidContainerInHand", at = @At(value = "INVOKE",

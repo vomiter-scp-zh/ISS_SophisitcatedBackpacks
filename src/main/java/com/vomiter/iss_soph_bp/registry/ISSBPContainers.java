@@ -10,7 +10,9 @@ import com.vomiter.iss_soph_bp.upgrade.scroll_forge.ScrollForgeContainer;
 import com.vomiter.iss_soph_bp.upgrade.scroll_forge.ScrollForgeWrapper;
 import com.vomiter.iss_soph_bp.upgrade.alchemist_logistic.AlchemistLogisticContainer;
 import com.vomiter.iss_soph_bp.upgrade.alchemist_logistic.AlchemistLogisticWrapper;
-import net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems;
+import com.vomiter.iss_soph_bp.upgrade.alchemist_pump.AlchemistPumpContainer;
+import net.p3pp3rf1y.sophisticatedcore.upgrades.pump.PumpUpgradeContainer;
+import net.p3pp3rf1y.sophisticatedcore.upgrades.pump.PumpUpgradeWrapper;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeContainerRegistry;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeContainerType;
 
@@ -27,9 +29,12 @@ public final class ISSBPContainers {
     public static final UpgradeContainerType<AlchemistLogisticWrapper, AlchemistLogisticContainer> ALCHEMIST_LOGISTIC =
             new UpgradeContainerType<>(AlchemistLogisticContainer::new);
 
+    public static final UpgradeContainerType<PumpUpgradeWrapper, PumpUpgradeContainer> ALCHEMIST_PUMP =
+            new UpgradeContainerType<>(AlchemistPumpContainer::new);
+
     public static void registerContainer() {
         UpgradeContainerRegistry.register(ISSBPItems.ALCHEMIST_CAULDRON_UPGRADE.getId(), ALCHEMIST_CAULDRON);
-        UpgradeContainerRegistry.register(ISSBPItems.ALCHEMIST_PUMP_UPGRADE.getId(), ModItems.ADVANCED_PUMP_TYPE);
+        UpgradeContainerRegistry.register(ISSBPItems.ALCHEMIST_PUMP_UPGRADE.getId(), ALCHEMIST_PUMP);
         UpgradeContainerRegistry.register(ISSBPItems.ALCHEMIST_LOGISTIC_UPGRADE.getId(), ALCHEMIST_LOGISTIC);
         UpgradeContainerRegistry.register(ISSBPItems.INSCRIPTION_TABLE_UPGRADE.getId(), INSCRIPTION_TABLE);
         UpgradeContainerRegistry.register(ISSBPItems.ARCANE_ANVIL_UPGRADE.getId(), ARCANE_ANVIL);

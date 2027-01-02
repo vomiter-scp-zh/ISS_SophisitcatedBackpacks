@@ -1,9 +1,12 @@
 package com.vomiter.iss_soph_bp.upgrade.alchemist_pump;
 
 import com.vomiter.iss_soph_bp.mixin.PumpUpgradeWrapperAccessor;
+import com.vomiter.iss_soph_bp.registry.ISSBPDataComponents;
+import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.AlchemistCauldronWrapper;
 import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.AlchemistCauldronHandler;
 import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.AlchemistCauldronProcessor;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -32,9 +35,29 @@ public class AlchemistPumpWrapper extends PumpUpgradeWrapper {
         }
     }
 
+    public boolean shouldInteractWithBackpackItemInventory() {
+        return upgrade.getOrDefault(ISSBPDataComponents.INTERACT_WITH_BACKPACK_ITEM_INVENTORY.get(), false);
+    }
+
+    public void setInteractWithBackpackItemInventory(boolean interact) {
+        upgrade.set(ISSBPDataComponents.INTERACT_WITH_BACKPACK_ITEM_INVENTORY.get(), interact);
+        save();
+    }
+
+    public boolean tryProcessBackpackItemInventory(Level level, int maxTransfer) {
+        if (!(level instanceof ServerLevel server)) return false;
+        return AlchemistCauldronProcessor.getAlchemistCauldron(storageWrapper)
+                .filter(AlchemistCauldronWrapper::isEnabled)
+                .map(cauldron -> AlchemistPumpHandler.transferContainer(cauldron, storageWrapper.getInventoryHandler(),
+                        server, isInput(), maxTransfer, getFluidFilterLogic()::fluidMatches))
+                .orElse(false);
+    }
+
     public boolean tryProcessRecipeContainerInHand(Player player, InteractionHand hand) {
         return AlchemistCauldronProcessor.getAlchemistCauldron(storageWrapper).map(cauldron -> {
             ItemStack stack = player.getItemInHand(hand);
+            // Keep the native Pump's single-container hand interaction contract.
+            if (stack.getCount() != 1) return false;
             ItemStack result;
             if (isInput()) {
                 Level level = player.level();

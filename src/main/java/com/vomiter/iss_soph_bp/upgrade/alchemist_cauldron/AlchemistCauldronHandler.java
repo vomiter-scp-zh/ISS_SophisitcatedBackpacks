@@ -93,11 +93,18 @@ public class AlchemistCauldronHandler {
 
     public static ItemStack drainItemWithFluidCapability(AlchemistCauldronWrapper alchemistCauldronWrapper,
                                                           ItemStack stack, boolean simulate) {
+        return drainItemWithFluidCapability(alchemistCauldronWrapper, stack, fluid -> true, Integer.MAX_VALUE, simulate);
+    }
+
+    public static ItemStack drainItemWithFluidCapability(AlchemistCauldronWrapper alchemistCauldronWrapper,
+                                                          ItemStack stack, Predicate<FluidStack> fluidFilter,
+                                                          int maxTransfer, boolean simulate) {
         var handler = stack.copyWithCount(1)
                 .getCapability(Capabilities.FluidHandler.ITEM);
         if (handler == null) return stack;
 
-        var available = handler.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.SIMULATE);
+        var available = handler.drain(maxTransfer, IFluidHandler.FluidAction.SIMULATE);
+        if (available.isEmpty() || !fluidFilter.test(available)) return stack;
         var fluidHandler = alchemistCauldronWrapper.getFluidHandler();
         int accepted = fluidHandler.fill(available, IFluidHandler.FluidAction.SIMULATE);
         if (accepted == 0) return stack;

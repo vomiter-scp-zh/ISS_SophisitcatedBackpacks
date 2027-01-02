@@ -33,10 +33,14 @@ public class ISSBPLanguageProvider extends LanguageProvider {
                 text("Alchemist Pump", "煉金幫浦"),
                 text("Transfers fluids to and from the Alchemist Cauldron Upgrade.",
                         "可向煉金坩堝升級注入或取出液體。"));
+        add("gui.iss_soph_bp.alchemist_pump.interact_with_backpack_item_inventory",
+                text("Interact With Backpack Item Inventory", "與背包物品庫存互動"));
+        add("gui.iss_soph_bp.alchemist_pump.do_not_interact_with_backpack_item_inventory",
+                text("Do Not Interact With Backpack Item Inventory", "不與背包物品庫存互動"));
         addUpgradeItemAndTabAndTooltip(ISSBPItems.ALCHEMIST_LOGISTIC_UPGRADE,
                 text("Alchemist Logistics", "煉金物流"),
-                text("Transfers reagents and bottled fluids between the backpack and its Alchemist Cauldron.",
-                        "在背包與其煉金坩堝之間搬運釀造材料和瓶裝液體。"));
+                text("Transfers reagents between the backpack and its Alchemist Cauldron.",
+                        "在背包與其煉金坩堝之間搬運釀造材料。"));
         add("gui.iss_soph_bp.alchemist_logistic.input", text("Input into cauldron", "輸入坩堝"));
         add("gui.iss_soph_bp.alchemist_logistic.output", text("Output from cauldron", "從坩堝輸出"));
         addUpgradeItemAndTabAndTooltip(ISSBPItems.INSCRIPTION_TABLE_UPGRADE,

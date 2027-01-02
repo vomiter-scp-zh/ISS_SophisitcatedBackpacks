@@ -27,6 +27,11 @@ public class ISSBPDataComponents {
                     .persistent(Codec.INT)
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> INTERACT_WITH_BACKPACK_ITEM_INVENTORY =
+            COMPONENTS.registerComponentType("interact_with_backpack_item_inventory", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> SCROLL_FORGE_SELECT =
             COMPONENTS.registerComponentType("scroll_forge_select", builder -> builder
                     .persistent(ResourceLocation.CODEC)
