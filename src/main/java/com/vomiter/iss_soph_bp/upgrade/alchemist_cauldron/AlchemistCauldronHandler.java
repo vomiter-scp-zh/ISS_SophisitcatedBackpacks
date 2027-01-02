@@ -348,9 +348,9 @@ public class AlchemistCauldronHandler {
             processed = true;
             double recycleChance = ServerConfigs.SCROLL_RECYCLE_CHANCE.get();
             // A failed recycle still consumes the scroll; simulation must not roll the random outcome.
-            if (simulate && recycleChance < 1) return true;
+            if (simulate) return true;
             var recycledInk = AlchemistCauldronTile.getInkFromScroll(item);
-            if (recycledInk != null && (simulate || level.random.nextFloat() < recycleChance)) {
+            if (recycledInk != null && (level.random.nextFloat() < recycleChance)) {
                 tankSnaShotForScroll[i] = water.copyWithAmount(water.getAmount() - 250);
                 FluidStack ink;
                 if (recycledInk.fluid() == null){
