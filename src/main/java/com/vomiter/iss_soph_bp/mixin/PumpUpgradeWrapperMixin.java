@@ -2,7 +2,6 @@ package com.vomiter.iss_soph_bp.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.vomiter.iss_soph_bp.registry.ISSBPItems;
 import com.vomiter.iss_soph_bp.upgrade.alchemist_pump.AlchemistPumpWrapper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
@@ -10,7 +9,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import net.p3pp3rf1y.sophisticatedcore.api.IStorageWrapper;
@@ -29,36 +28,31 @@ import java.util.function.Function;
 @Mixin(PumpUpgradeWrapper.class)
 public abstract class PumpUpgradeWrapperMixin extends UpgradeWrapperBase {
 
-    @Shadow
-    protected abstract int getMaxInOut();
-
-    @Shadow
-    public abstract boolean isInput();
+    @Shadow(remap = false)
+    private int getMaxInOut() {throw new AssertionError();}
 
     protected PumpUpgradeWrapperMixin(IStorageWrapper storageWrapper, ItemStack upgrade, Consumer upgradeSaveHandler) {
         super(storageWrapper, upgrade, upgradeSaveHandler);
     }
 
     @Inject(method = "handleInWorldInteractions", at = @At("HEAD"), remap = false, cancellable = true)
-    private void issbp$handleTheBackpack(IFluidHandlerItem alchemistTank, Entity entity, Level level, BlockPos pos, CallbackInfoReturnable<Optional<Integer>> cir){
-        if (!upgrade.is(ISSBPItems.ALCHEMIST_PUMP_UPGRADE.get())) return;
+    private void issbp$handleTheBackpack(IFluidHandlerItem alchemistTank, Entity entity, Level level, BlockPos pos,
+                                         CallbackInfoReturnable<Optional<Integer>> cir) {
+        if (!((Object) this instanceof AlchemistPumpWrapper pump) || !pump.shouldInteractWithFluidHandlers()) return;
+
         var backpackTank = storageWrapper.getFluidHandler().orElse(null);
-        if(backpackTank == null) return;
-        for (int j = 0; j < backpackTank.getTanks(); j++) {
-            for (int i = 0; i < alchemistTank.getTanks(); i++) {
-                if (isInput()){
-                    if (alchemistTank.isFluidValid(i, backpackTank.getFluidInTank(j))){
-                        var fluid = backpackTank.drain(new FluidStack(backpackTank.getFluidInTank(j).getFluidHolder(), getMaxInOut()), IFluidHandler.FluidAction.EXECUTE);
-                        alchemistTank.fill(fluid, IFluidHandler.FluidAction.EXECUTE);
-                        cir.setReturnValue(Optional.of(3));
-                    }
-                } else {
-                    if (backpackTank.isFluidValid(j, alchemistTank.getFluidInTank(i))){
-                        var fluid = alchemistTank.drain(new FluidStack(alchemistTank.getFluidInTank(i).getFluidHolder(), getMaxInOut()), IFluidHandler.FluidAction.EXECUTE);
-                        backpackTank.fill(fluid, IFluidHandler.FluidAction.EXECUTE);
-                        cir.setReturnValue(Optional.of(3));
-                    }
-                }
+        if (backpackTank == null) return;
+
+        IFluidHandler source = pump.isInput() ? backpackTank : alchemistTank;
+        IFluidHandler destination = pump.isInput() ? alchemistTank : backpackTank;
+        int maxTransfer = getMaxInOut();
+        for (int i = 0; i < source.getTanks(); i++) {
+            var fluid = source.getFluidInTank(i);
+            if (fluid.isEmpty() || !pump.getFluidFilterLogic().fluidMatches(fluid)) continue;
+
+            if (!FluidUtil.tryFluidTransfer(destination, source, fluid.copyWithAmount(maxTransfer), true).isEmpty()) {
+                cir.setReturnValue(Optional.of(3));
+                return;
             }
         }
     }
