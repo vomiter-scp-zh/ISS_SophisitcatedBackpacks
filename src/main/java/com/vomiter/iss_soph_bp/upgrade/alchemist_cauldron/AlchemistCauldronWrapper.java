@@ -31,7 +31,8 @@ public class AlchemistCauldronWrapper extends UpgradeWrapperBase<AlchemistCauldr
     private static final int COOK_DURATION = 100;
     private boolean recipeCheckPending = true;
     private boolean hasRecipe;
-    final int FLUID_INPUT = 4;
+    public static final int REAGENT_SLOTS = 4;
+    final int FLUID_INPUT = REAGENT_SLOTS;
     final int FLUID_OUTPUT = 5;
     private Consumer<TankRenderInfo> updateTankRenderInfoCallback;
     //0-3 brewing agent
@@ -124,6 +125,10 @@ public class AlchemistCauldronWrapper extends UpgradeWrapperBase<AlchemistCauldr
     protected void saveInventory() {
         // ComponentItemHandler has already updated LENIENT_CONTAINER.
         save();
+    }
+
+    public void queueOutputItem(ItemStack stack) {
+        outputItems.add(stack.copy());
     }
 
     public AlchemistCauldronItemHandler getInventory() {

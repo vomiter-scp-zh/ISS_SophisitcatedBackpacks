@@ -77,6 +77,11 @@ public class AlchemistCauldronHandler {
 
     public static ItemStack drainItemWithCauldronRecipe(AlchemistCauldronWrapper alchemistCauldronWrapper, ItemStack stack,
                                                         Level level, Predicate<FluidStack> fluidFilter) {
+        return drainItemWithCauldronRecipe(alchemistCauldronWrapper, stack, level, fluidFilter, false);
+    }
+
+    public static ItemStack drainItemWithCauldronRecipe(AlchemistCauldronWrapper alchemistCauldronWrapper, ItemStack stack,
+                                                        Level level, Predicate<FluidStack> fluidFilter, boolean simulate) {
         RecipeManager recipeManager = level.getRecipeManager();
         SingleRecipeInput fillRecipeInput = new SingleRecipeInput(stack.copyWithCount(1));
         Optional<FillAlchemistCauldronRecipe> fillRecipe = recipeManager.getRecipeFor(RecipeRegistry.ALCHEMIST_CAULDRON_FILL_TYPE.get(), fillRecipeInput, level).map(RecipeHolder::value);
@@ -94,7 +99,7 @@ public class AlchemistCauldronHandler {
             if (!fluidFilter.test(recipe.result())) return stack;
             int amountThatCanFit = fillWrapper(alchemistCauldronWrapper, recipe.result(), true).getAmount();
             if ((!recipe.mustFitAll() || amountThatCanFit == recipe.result().getAmount()) && amountThatCanFit != 0) {
-                fillWrapper(alchemistCauldronWrapper, recipe.result(), false);
+                if (!simulate) fillWrapper(alchemistCauldronWrapper, recipe.result(), false);
                 return recipe.assemble(fillRecipeInput, level.registryAccess());
             }
         }
@@ -102,6 +107,11 @@ public class AlchemistCauldronHandler {
     }
 
     static ItemStack drainItemWithFluidCapability(AlchemistCauldronWrapper alchemistCauldronWrapper, ItemStack stack) {
+        return drainItemWithFluidCapability(alchemistCauldronWrapper, stack, false);
+    }
+
+    public static ItemStack drainItemWithFluidCapability(AlchemistCauldronWrapper alchemistCauldronWrapper,
+                                                          ItemStack stack, boolean simulate) {
         var handler = stack.copyWithCount(1)
                 .getCapability(Capabilities.FluidHandler.ITEM);
         if (handler == null) return stack;
@@ -113,7 +123,8 @@ public class AlchemistCauldronHandler {
         var drained = handler.drain(accepted, IFluidHandler.FluidAction.EXECUTE);
         if (drained.isEmpty()) return stack;
 
-        fillWrapper(alchemistCauldronWrapper, drained, false);
+        // The handler belongs to a detached, single-item copy; only commit the tank on execution.
+        if (!simulate) fillWrapper(alchemistCauldronWrapper, drained, false);
         return handler.getContainer();
     }
 
@@ -167,16 +178,23 @@ public class AlchemistCauldronHandler {
     }
 
     static ItemStack drainWrapperToFillItem(AlchemistCauldronWrapper alchemistCauldronWrapper, ItemStack stack, Level level) {
-        return drainWrapperToFillItem(alchemistCauldronWrapper, stack, level, fluid -> true, true);
+        return drainWrapperToFillItem(alchemistCauldronWrapper, stack, level, fluid -> true, true, item -> true, false);
     }
 
     public static ItemStack fillItemWithCauldronRecipe(AlchemistCauldronWrapper alchemistCauldronWrapper, ItemStack stack,
                                                        Level level, Predicate<FluidStack> fluidFilter) {
-        return drainWrapperToFillItem(alchemistCauldronWrapper, stack, level, fluidFilter, false);
+        return fillItemWithCauldronRecipe(alchemistCauldronWrapper, stack, level, fluidFilter, item -> true, false);
+    }
+
+    public static ItemStack fillItemWithCauldronRecipe(AlchemistCauldronWrapper alchemistCauldronWrapper, ItemStack stack,
+                                                       Level level, Predicate<FluidStack> fluidFilter,
+                                                       Predicate<ItemStack> resultFilter, boolean simulate) {
+        return drainWrapperToFillItem(alchemistCauldronWrapper, stack, level, fluidFilter, false, resultFilter, simulate);
     }
 
     private static ItemStack drainWrapperToFillItem(AlchemistCauldronWrapper alchemistCauldronWrapper, ItemStack stack,
-                                                     Level level, Predicate<FluidStack> fluidFilter, boolean includeFluidCapability) {
+                                                     Level level, Predicate<FluidStack> fluidFilter, boolean includeFluidCapability,
+                                                     Predicate<ItemStack> resultFilter, boolean simulate) {
         for (int i = 0; i < alchemistCauldronWrapper.getFluidContents().length; i++) {
             var fluid = alchemistCauldronWrapper.getFluidContents()[i];
             if (fluid.isEmpty() || !fluidFilter.test(fluid)) continue;
@@ -204,8 +222,10 @@ public class AlchemistCauldronHandler {
                 if (!includeFluidCapability) continue;
                 return stack;
             }
-            alchemistCauldronWrapper.getFluidContents()[i] = fluid.copyWithAmount(fluid.getAmount() - amount);
-            alchemistCauldronWrapper.saveTanks(alchemistCauldronWrapper.getFluidContents());
+            if (!resultFilter.test(filled)) continue;
+            if (!simulate) {
+                drainFluid(alchemistCauldronWrapper, i, amount, false);
+            }
             return filled;
         }
         return stack;
@@ -229,25 +249,8 @@ public class AlchemistCauldronHandler {
             var item = inputs[slot];
             if (item.isEmpty() || !ItemStack.matches(item, alchemistCauldronWrapper.getInventory().getStackInSlot(slot))) continue;
             var tankSnapshot = alchemistCauldronWrapper.getFluidContents().clone();
-            ItemStack byproduct = ItemStack.EMPTY;
-            boolean processed = false;
-
-            if (item.is(ItemRegistry.SCROLL.get())) {
-                processed = processScroll(alchemistCauldronWrapper, level, tankSnapshot, item, simulate);
-            }
-            if (!processed) {
-                ItemStack[] byproduct0 = new ItemStack[1];
-                processed = processBrewing(alchemistCauldronWrapper, level, tankSnapshot, item, byproduct0);
-                if (byproduct0[0] != null){
-                    byproduct = byproduct0[0];
-                }
-            }
-            if (!processed && ServerConfigs.ALLOW_CAULDRON_BREWING.get()
-                    && server.potionBrewing().isIngredient(item)) {
-                tankSnapshot = alchemistCauldronWrapper.getFluidContents().clone();
-                processed = processVanillaBrewing(alchemistCauldronWrapper, server, tankSnapshot, item);
-            }
-            if (!processed) continue;
+            ItemStack[] byproduct = {ItemStack.EMPTY};
+            if (!tryProcessReagent(alchemistCauldronWrapper, server, tankSnapshot, item, simulate, byproduct)) continue;
             if (simulate) return true;
             anyProcessed = true;
 
@@ -255,12 +258,29 @@ public class AlchemistCauldronHandler {
             alchemistCauldronWrapper.saveTanks(alchemistCauldronWrapper.getFluidContents());
             alchemistCauldronWrapper.getInventory().extractItem(slot, 1, false);
             // Only reagent slots receive brewing byproducts.
-            for (int i = 0; i < alchemistCauldronWrapper.FLUID_INPUT && !byproduct.isEmpty(); i++) {
-                byproduct = alchemistCauldronWrapper.getInventory().insertItem(i, byproduct, false);
+            ItemStack remainder = byproduct[0];
+            for (int i = 0; i < alchemistCauldronWrapper.FLUID_INPUT && !remainder.isEmpty(); i++) {
+                remainder = alchemistCauldronWrapper.getInventory().insertItem(i, remainder, false);
             }
-            if (!byproduct.isEmpty()) alchemistCauldronWrapper.outputItems.add(byproduct.copy());
+            if (!remainder.isEmpty()) alchemistCauldronWrapper.outputItems.add(remainder.copy());
         }
         return anyProcessed;
+    }
+
+    public static boolean canProcessReagent(AlchemistCauldronWrapper cauldron, ServerLevel level, ItemStack item) {
+        return !item.isEmpty() && tryProcessReagent(cauldron, level, cauldron.getFluidContents().clone(),
+                item, true, new ItemStack[]{ItemStack.EMPTY});
+    }
+
+    private static boolean tryProcessReagent(AlchemistCauldronWrapper cauldron, ServerLevel level,
+                                             FluidStack[] tankSnapshot, ItemStack item, boolean simulate, ItemStack[] byproduct) {
+        if (item.is(ItemRegistry.SCROLL.get()) && processScroll(cauldron, level, tankSnapshot, item, simulate)) {
+            return true;
+        }
+        if (processBrewing(cauldron, level, tankSnapshot, item, byproduct)) return true;
+        if (!ServerConfigs.ALLOW_CAULDRON_BREWING.get() || !level.potionBrewing().isIngredient(item)) return false;
+        System.arraycopy(cauldron.getFluidContents(), 0, tankSnapshot, 0, tankSnapshot.length);
+        return processVanillaBrewing(cauldron, level, tankSnapshot, item);
     }
 
     private static boolean processVanillaBrewing(AlchemistCauldronWrapper alchemistCauldronWrapper, ServerLevel server, FluidStack[] tankSnapshot, ItemStack item) {
