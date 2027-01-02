@@ -3,6 +3,9 @@ package com.vomiter.iss_soph_bp.client;
 import com.vomiter.iss_soph_bp.ISSBackpacks;
 import com.vomiter.iss_soph_bp.registry.ISSBPContainers;
 import com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron.*;
+import com.vomiter.iss_soph_bp.upgrade.alchemist_logistic.AlchemistLogisticContainer;
+import com.vomiter.iss_soph_bp.upgrade.alchemist_logistic.AlchemistLogisticTab;
+import com.vomiter.iss_soph_bp.upgrade.alchemist_logistic.AlchemistLogisticWrapper;
 import com.vomiter.iss_soph_bp.upgrade.inscription_table.InscriptionTableContainer;
 import com.vomiter.iss_soph_bp.upgrade.inscription_table.InscriptionTableTab;
 import com.vomiter.iss_soph_bp.upgrade.inscription_table.InscriptionTableWrapper;
@@ -42,6 +45,9 @@ public final class ISSBPClientRegistry {
                     ISSBPContainers.ALCHEMIST_CAULDRON,
                     AlchemistCauldronInventoryControl::new
             );
+
+            UpgradeGuiManager.<AlchemistLogisticWrapper, AlchemistLogisticContainer, AlchemistLogisticTab>registerTab(
+                    ISSBPContainers.ALCHEMIST_LOGISTIC, AlchemistLogisticTab::new);
 
             UpgradeGuiManager.<InscriptionTableWrapper, InscriptionTableContainer, InscriptionTableTab>registerTab(
                     ISSBPContainers.INSCRIPTION_TABLE,

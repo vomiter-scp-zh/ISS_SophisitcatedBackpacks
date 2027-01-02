@@ -32,6 +32,12 @@ public class ISSBPRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_advanced_pump_upgrade", has(ModItems.ADVANCED_PUMP_UPGRADE.get()))
                 .save(output);
 
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ISSBPItems.ALCHEMIST_LOGISTIC_UPGRADE.get())
+                .requires(ModItems.ADVANCED_REFILL_UPGRADE.get())
+                .requires(ItemRegistry.ARCANE_ESSENCE.get(), 8)
+                .unlockedBy("has_advanced_refill_upgrade", has(ModItems.ADVANCED_REFILL_UPGRADE.get()))
+                .save(output);
+
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ISSBPItems.INSCRIPTION_TABLE_UPGRADE.get())
                 .requires(ModItems.CRAFTING_UPGRADE.get())
                 .requires(ItemRegistry.INSCRIPTION_TABLE_BLOCK_ITEM.get())
