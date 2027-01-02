@@ -5,6 +5,7 @@ import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeType;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.pump.PumpUpgradeConfig;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.pump.PumpUpgradeItem;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.pump.PumpUpgradeWrapper;
+import org.jetbrains.annotations.NotNull;
 
 public class AlchemistPumpItem extends PumpUpgradeItem {
     public static final UpgradeType<PumpUpgradeWrapper> TYPE = new UpgradeType<>(AlchemistPumpWrapper::new);
@@ -14,7 +15,7 @@ public class AlchemistPumpItem extends PumpUpgradeItem {
     }
 
     @Override
-    public UpgradeType<PumpUpgradeWrapper> getType() {
+    public @NotNull UpgradeType<PumpUpgradeWrapper> getType() {
         return TYPE;
     }
 }

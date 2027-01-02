@@ -26,7 +26,7 @@ public class AlchemistLogisticTab extends UpgradeSettingsTab<AlchemistLogisticCo
         addHideableChild(new ToggleButton<>(new Position(x + 3, y + 24), IS_INPUT,
                 button -> container.setIsInput(!container.isInput()), container::isInput));
         filterLogicControl = addHideableChild(new FilterLogicControl.Advanced(
-                screen, new Position(x + 3, y + 44), container.getFilterLogicContainer(), 4));
+                screen, new Position(x + 3, y + 44), container.getFilterLogicContainer(), 3));
         filterLogicControl.setDimensionsChangedHandler(this::refreshOpenTabDimension);
     }
 

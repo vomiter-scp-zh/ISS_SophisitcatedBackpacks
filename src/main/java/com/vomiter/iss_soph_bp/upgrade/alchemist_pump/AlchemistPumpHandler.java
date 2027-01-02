@@ -12,45 +12,47 @@ import net.p3pp3rf1y.sophisticatedcore.inventory.InventoryHandler;
 import java.util.function.Predicate;
 
 public class AlchemistPumpHandler {
-    static boolean transferContainer(AlchemistCauldronWrapper cauldron, InventoryHandler inventory,
-                                     ServerLevel level, boolean input, int maxTransfer, Predicate<FluidStack> filter) {
-        // Preserve cauldron recipes (including potions and ink bottles) ahead of generic capabilities.
-        return transferContainer(cauldron, inventory, level, input, true, maxTransfer, filter)
-                || transferContainer(cauldron, inventory, level, input, false, maxTransfer, filter);
+    static boolean interactWithItemInventory(AlchemistCauldronWrapper cauldron, InventoryHandler inventory,
+                                             ServerLevel level, boolean input, int maxTransfer, Predicate<FluidStack> filter) {
+        //recipe first; capability later
+        return interactWithItemInventory(cauldron, inventory, level, input, true, maxTransfer, filter)
+                || interactWithItemInventory(cauldron, inventory, level, input, false, maxTransfer, filter);
     }
 
-    private static boolean transferContainer(AlchemistCauldronWrapper cauldron, InventoryHandler inventory,
-                                             ServerLevel level, boolean input, boolean useRecipe, int maxTransfer,
-                                             Predicate<FluidStack> filter) {
+    private static boolean interactWithItemInventory(AlchemistCauldronWrapper cauldron, InventoryHandler inventory,
+                                                     ServerLevel level, boolean input, boolean useRecipe, int maxTransfer,
+                                                     Predicate<FluidStack> filter) {
         for (int slot = 0; slot < inventory.getSlots(); slot++) {
-            if (transferContainer(cauldron, inventory, slot, level, input, useRecipe, maxTransfer, filter)) return true;
+            if (interactWithItemInventorySlot(cauldron, inventory, slot, level, input, useRecipe, maxTransfer, filter)) return true;
         }
         return false;
     }
 
-    private static boolean transferContainer(AlchemistCauldronWrapper cauldron, InventoryHandler inventory,
-                                             int slot, ServerLevel level, boolean input, boolean recipe,
-                                             int maxTransfer, Predicate<FluidStack> filter) {
+    private static boolean interactWithItemInventorySlot(AlchemistCauldronWrapper cauldron, InventoryHandler inventory,
+                                                         int slot, ServerLevel level, boolean input, boolean useRecipe,
+                                                         int maxTransfer, Predicate<FluidStack> filter) {
         ItemStack source = inventory.getStackInSlot(slot).copy();
         if (source.isEmpty()) return false;
         ItemStack single = inventory.extractItem(slot, 1, true);
         if (single.isEmpty()) return false;
 
         Predicate<ItemStack> canStore = result -> result.isEmpty() || inventory.insertItem(result, true).isEmpty();
+
         // Removing the last container from a slot may free space for its result.
         Predicate<ItemStack> previewFilter = result -> source.getCount() == 1 || canStore.test(result);
-        ItemStack preview = convertContainer(cauldron, single, level, input, recipe, maxTransfer, filter, previewFilter, true);
+
+        ItemStack preview = drainOrFillAnItem(cauldron, single, level, input, useRecipe, maxTransfer, filter, previewFilter, true);
         if (preview == single || !previewFilter.test(preview)) return false;
 
         ItemStack extracted = inventory.extractItem(slot, 1, false);
         if (extracted.isEmpty()) return false;
-        preview = convertContainer(cauldron, extracted, level, input, recipe, maxTransfer, filter, canStore, true);
+        preview = drainOrFillAnItem(cauldron, extracted, level, input, useRecipe, maxTransfer, filter, canStore, true);
         if (preview == extracted || !canStore.test(preview)) {
             inventory.setStackInSlot(slot, source);
             return false;
         }
 
-        ItemStack result = convertContainer(cauldron, extracted, level, input, recipe, maxTransfer, filter, canStore, false);
+        ItemStack result = drainOrFillAnItem(cauldron, extracted, level, input, useRecipe, maxTransfer, filter, canStore, false);
         if (result == extracted) {
             inventory.setStackInSlot(slot, source);
             return false;
@@ -60,15 +62,15 @@ public class AlchemistPumpHandler {
         return true;
     }
 
-    private static ItemStack convertContainer(AlchemistCauldronWrapper cauldron, ItemStack stack,
-                                              ServerLevel level, boolean input, boolean recipe, int maxTransfer,
-                                              Predicate<FluidStack> filter, Predicate<ItemStack> resultFilter, boolean simulate) {
+    private static ItemStack drainOrFillAnItem(AlchemistCauldronWrapper cauldron, ItemStack stack,
+                                               ServerLevel level, boolean input, boolean useRecipe, int maxTransfer,
+                                               Predicate<FluidStack> filter, Predicate<ItemStack> resultFilter, boolean simulate) {
         if (input) {
-            return recipe
+            return useRecipe
                     ? AlchemistCauldronHandler.drainItemWithCauldronRecipe(cauldron, stack, level, filter, simulate)
                     : AlchemistCauldronHandler.drainItemWithFluidCapability(cauldron, stack, filter, maxTransfer, simulate);
         }
-        return recipe
+        return useRecipe
                 ? AlchemistCauldronHandler.drainWrapperToFillItem(cauldron, stack, level, filter, false, resultFilter, simulate)
                 : fillItemWithFluidCapability(cauldron, stack, maxTransfer, filter, resultFilter, simulate);
     }

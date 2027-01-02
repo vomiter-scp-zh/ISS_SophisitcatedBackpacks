@@ -48,7 +48,7 @@ public class AlchemistPumpWrapper extends PumpUpgradeWrapper {
         if (!(level instanceof ServerLevel server)) return false;
         return AlchemistCauldronProcessor.getAlchemistCauldron(storageWrapper)
                 .filter(AlchemistCauldronWrapper::isEnabled)
-                .map(cauldron -> AlchemistPumpHandler.transferContainer(cauldron, storageWrapper.getInventoryHandler(),
+                .map(cauldron -> AlchemistPumpHandler.interactWithItemInventory(cauldron, storageWrapper.getInventoryHandler(),
                         server, isInput(), maxTransfer, getFluidFilterLogic()::fluidMatches))
                 .orElse(false);
     }
