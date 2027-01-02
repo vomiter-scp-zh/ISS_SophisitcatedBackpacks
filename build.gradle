@@ -153,10 +153,10 @@ dependencies {
     iss3RuntimeOnly "curse.maven:irons-spells-n-spellbooks-855414:10427295"
 
     iss4RuntimeOnly 'curse.maven:irons-lib-1492763:10754008'
+    iss4CompileOnly "curse.maven:skillcasting-1889714:10779852"
+    iss4RuntimeOnly "curse.maven:skillcasting-1889714:10779852"
     iss4CompileOnly "curse.maven:irons-spells-n-spellbooks-855414:10779861"
-    iss4CompileOnly "curse.maven:skillcasting-1889714:10753572"
     iss4RuntimeOnly "curse.maven:irons-spells-n-spellbooks-855414:10779861"
-    iss4RuntimeOnly "curse.maven:skillcasting-1889714:10753572"
 
     compileOnly 'curse.maven:geckolib-388172:9939003'
     runtimeOnly 'curse.maven:geckolib-388172:9939003'
