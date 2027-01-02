@@ -1,5 +1,6 @@
 package com.vomiter.iss_soph_bp.upgrade.alchemist_cauldron;
 
+import com.vomiter.iss_soph_bp.ISSBackpacks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -29,6 +30,10 @@ public class AlchemistCauldronInventoryControl extends UpgradeInventoryControlBa
     private static final int TANK_WIDTH = 18;
     private static final int INNER_WIDTH = 16;
     private static final int SEGMENT_HEIGHT = 18;
+    private static final ResourceLocation CAULDRON_BACKGROUND =
+            ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/cauldron_inner.png");
+    private static final ResourceLocation WHITE_SCALE =
+            ResourceLocation.fromNamespaceAndPath(ISSBackpacks.MODID, "textures/gui/cauldron_scale.png");
 
 
     public AlchemistCauldronInventoryControl(
@@ -128,12 +133,6 @@ public class AlchemistCauldronInventoryControl extends UpgradeInventoryControlBa
         GuiHelper.renderTiledFluidTextureAtlas(guiGraphics, still, renderProperties.getTintColor(contents), x, y, height);
     }
 
-    private static final TextureBlitData OVERLAY = new TextureBlitData(
-            GuiHelper.GUI_CONTROLS,
-            Dimension.SQUARE_256,
-            new UV(47, 30),
-            new Dimension(INNER_WIDTH, SEGMENT_HEIGHT)
-    );
     private void renderGlassOverlay(GuiGraphics graphics) {
         graphics.pose().pushPose();
         graphics.pose().translate(0.0F, 0.0F, 100.0F);
@@ -144,13 +143,13 @@ public class AlchemistCauldronInventoryControl extends UpgradeInventoryControlBa
                     height - offset
             );
 
-            GuiHelper.blit(
-                    graphics,
+            graphics.blit(
+                    WHITE_SCALE,
                     pos.x() + 9 + 1,
                     pos.y() + offset,
-                    OVERLAY,
-                    INNER_WIDTH,
-                    segmentHeight
+                    0, 0,
+                    INNER_WIDTH, segmentHeight,
+                    INNER_WIDTH, SEGMENT_HEIGHT
             );
         }
 
@@ -201,6 +200,13 @@ public class AlchemistCauldronInventoryControl extends UpgradeInventoryControlBa
                 TANK_WIDTH,
                 endHeight
         );
+
+        int interiorHeight = height - 2;
+        for (int offset = 0; offset < interiorHeight; offset += INNER_WIDTH) {
+            int tileHeight = Math.min(INNER_WIDTH, interiorHeight - offset);
+            graphics.blit(CAULDRON_BACKGROUND, left + 1, top + 1 + offset,
+                    0, 0, INNER_WIDTH, tileHeight, INNER_WIDTH, INNER_WIDTH);
+        }
     }
 
 }
